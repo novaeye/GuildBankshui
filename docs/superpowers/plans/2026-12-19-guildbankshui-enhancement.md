@@ -882,3 +882,4 @@ GuildBankshui.lua
 - 用户反馈日志按钮图标重复、逻辑不清，且物品名仍是英文（Turtle 的 `ShowLog` 才调用 `GetItemInfo` 本地化）。因此日志按钮与 `/gbshui log` 入口已暂时禁用，内部日志代码保留待重新设计。
 - `Skin.CloseButton` 使用 `pfUI.api.SkinCloseButton` 处理关闭按钮；`ShowClassic` 改用持续的 `handoffToClassic` 标记并显式 `GuildBankFrame:Show()`。
 - 1.1.2：用户反馈原始窗口仍不显示，根因是 `turtlePoints` 丢失时 `RestoreTurtleWindow()` 静默 no-op，窗口仍在屏幕外；现增加默认 `CENTER` 锚点兜底，并只在交接时显示窗口。pfUI 皮肤不再覆盖物品格和分组框，避免亮色边框与 Bagshui 风格不符。
+- 1.1.3：用户 dump 显示实际离屏锚点为 `TOPLEFT/-2770/-2768`，不是插件自己的 `-2000/-2000` 哨兵；离屏判断改为检查真实屏幕边界，覆盖任意越界位置。

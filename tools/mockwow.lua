@@ -92,7 +92,11 @@ function Region:SetAllPoints(r)
 	self._points = { { "TOPLEFT", r, "TOPLEFT", 0, 0 }, { "BOTTOMRIGHT", r, "BOTTOMRIGHT", 0, 0 } }
 end
 function Region:GetNumPoints() return table.getn(self._points) end
-function Region:GetPoint(i) local p = self._points[i or 1] return p[1], p[2], p[3], p[4], p[5] end
+function Region:GetPoint(i)
+	local p = self._points[i or 1]
+	if not p then return nil end
+	return p[1], p[2], p[3], p[4], p[5]
+end
 
 local function anchorPos(l, b, r, t, point)
 	local x = (l + r) / 2

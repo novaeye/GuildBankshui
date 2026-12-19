@@ -615,20 +615,28 @@ local function DefaultTurtleWindow()
 	GuildBankFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 end
 
-local function IsOffscreen(point, x, y)
-	return point == OFFSCREEN_POINT and x == OFFSCREEN_X and y == OFFSCREEN_Y
+local function TurtleWindowOnScreen()
+	local left = GuildBankFrame:GetLeft()
+	local right = GuildBankFrame:GetRight()
+	local bottom = GuildBankFrame:GetBottom()
+	local top = GuildBankFrame:GetTop()
+	local screenW = GetScreenWidth and GetScreenWidth() or 0
+	local screenH = GetScreenHeight and GetScreenHeight() or 0
+	if not left or not right or not bottom or not top or screenW == 0 or screenH == 0 then
+		return true
+	end
+	return not (right <= 0 or left >= screenW or top <= 0 or bottom >= screenH)
 end
 
 local function HideTurtleWindow()
 	if turtlePoints then return end
+	local keepOriginal = TurtleWindowOnScreen()
 	local saved = {}
 	for i = 1, GuildBankFrame:GetNumPoints() do
 		local point, relativeTo, relativePoint, x, y = GuildBankFrame:GetPoint(i)
-		if not IsOffscreen(point, x, y) then
-			table.insert(saved, { point, relativeTo, relativePoint, x, y })
-		end
+		table.insert(saved, { point, relativeTo, relativePoint, x, y })
 	end
-	turtlePoints = table.getn(saved) > 0 and saved or nil
+	turtlePoints = keepOriginal and table.getn(saved) > 0 and saved or nil
 	GuildBankFrame:ClearAllPoints()
 	GuildBankFrame:SetPoint(OFFSCREEN_POINT, UIParent, "BOTTOMLEFT", OFFSCREEN_X, OFFSCREEN_Y)
 end
@@ -641,8 +649,8 @@ local function RestoreTurtleWindow(show)
 		end
 	end
 	turtlePoints = nil
-	local point, _, _, x, y = GuildBankFrame:GetPoint(1)
-	if not point or IsOffscreen(point, x, y) then DefaultTurtleWindow() end
+	local point = GuildBankFrame:GetPoint(1)
+	if not point or not TurtleWindowOnScreen() then DefaultTurtleWindow() end
 	if show then
 		GuildBankFrame:SetAlpha(1)
 		GuildBankFrame:Show()

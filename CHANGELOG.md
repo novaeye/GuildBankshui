@@ -2,6 +2,13 @@
 
 All notable changes to this addon are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.3] - 2026-12-19
+
+### Fixed
+- Handoff now detects any off-screen Turtle window position by checking real screen bounds, not just the addon's own sentinel coordinates, and restores the default centered anchor.
+
+[1.1.3]: https://github.com/novaeye/GuildBankshui/releases/tag/v1.1.3
+
 ## [1.1.2] - 2026-12-19
 
 ### Fixed
