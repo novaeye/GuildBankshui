@@ -2,6 +2,14 @@
 
 All notable changes to this addon are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-19
+
+### Fixed
+- Handing over to Turtle's bank window now restores the default centered anchor when saved positions are missing or still off screen, so the original window is visible again.
+- Item slots and group frames keep their Bagshui-style appearance under pfUI; only the surrounding frames and controls are skinned.
+
+[1.1.2]: https://github.com/novaeye/GuildBankshui/releases/tag/v1.1.2
+
 ## [1.1.1] - 2026-12-19
 
 ### Changed

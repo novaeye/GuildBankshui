@@ -596,7 +596,6 @@ local function GetGroupFrame(index, parent)
 		g.label:SetJustifyH("LEFT")
 		g.label:SetHeight(12)
 		g.label:SetTextColor(STYLE.label[1], STYLE.label[2], STYLE.label[3], STYLE.label[4])
-		Skin.Frame(g)
 		groupFrames[index] = g
 	end
 	return g
@@ -608,32 +607,53 @@ end
 
 local tabButtons = {}
 
-local function HideTurtleWindow()
-	if turtlePoints then return end
-	turtlePoints = {}
-	for i = 1, GuildBankFrame:GetNumPoints() do
-		local point, relativeTo, relativePoint, x, y = GuildBankFrame:GetPoint(i)
-		table.insert(turtlePoints, { point, relativeTo, relativePoint, x, y })
-	end
+local OFFSCREEN_POINT = "TOPRIGHT"
+local OFFSCREEN_X, OFFSCREEN_Y = -2000, -2000
+
+local function DefaultTurtleWindow()
 	GuildBankFrame:ClearAllPoints()
-	GuildBankFrame:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", -2000, -2000)
+	GuildBankFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 end
 
-local function RestoreTurtleWindow()
-	if not turtlePoints then return end
+local function IsOffscreen(point, x, y)
+	return point == OFFSCREEN_POINT and x == OFFSCREEN_X and y == OFFSCREEN_Y
+end
+
+local function HideTurtleWindow()
+	if turtlePoints then return end
+	local saved = {}
+	for i = 1, GuildBankFrame:GetNumPoints() do
+		local point, relativeTo, relativePoint, x, y = GuildBankFrame:GetPoint(i)
+		if not IsOffscreen(point, x, y) then
+			table.insert(saved, { point, relativeTo, relativePoint, x, y })
+		end
+	end
+	turtlePoints = table.getn(saved) > 0 and saved or nil
 	GuildBankFrame:ClearAllPoints()
-	for _, p in ipairs(turtlePoints) do
-		GuildBankFrame:SetPoint(p[1], p[2], p[3], p[4], p[5])
+	GuildBankFrame:SetPoint(OFFSCREEN_POINT, UIParent, "BOTTOMLEFT", OFFSCREEN_X, OFFSCREEN_Y)
+end
+
+local function RestoreTurtleWindow(show)
+	GuildBankFrame:ClearAllPoints()
+	if turtlePoints then
+		for _, p in ipairs(turtlePoints) do
+			GuildBankFrame:SetPoint(p[1], p[2], p[3], p[4], p[5])
+		end
 	end
 	turtlePoints = nil
+	local point, _, _, x, y = GuildBankFrame:GetPoint(1)
+	if not point or IsOffscreen(point, x, y) then DefaultTurtleWindow() end
+	if show then
+		GuildBankFrame:SetAlpha(1)
+		GuildBankFrame:Show()
+	end
 end
 
 local function ShowClassic()
 	classicThisVisit = true
 	handoffToClassic = true
 	frame:Hide()
-	RestoreTurtleWindow()
-	GuildBankFrame:Show()
+	RestoreTurtleWindow(true)
 end
 
 local function ShowOwn()
@@ -812,7 +832,6 @@ local function Refresh()
 			b:SetFrameLevel(g:GetFrameLevel() + 2)
 			b.border:SetFrameLevel(b:GetFrameLevel() + 1)
 			UpdateItemButton(b, entry, p.slot)
-			Skin.Frame(b)
 		end
 	end
 	for i = used + 1, table.getn(buttons) do
@@ -1108,7 +1127,7 @@ local function InstallHooks()
 	local onHide = GuildBankFrame_OnHide
 	GuildBankFrame_OnHide = function()
 		if onHide then onHide() end
-		RestoreTurtleWindow()
+		if not handoffToClassic then RestoreTurtleWindow() end
 		classicThisVisit = false
 		handoffToClassic = false
 		if frame:IsShown() then frame:Hide() end
@@ -1158,8 +1177,6 @@ local function ApplySkin()
 	Skin.EditBox(frame.search)
 	Skin.MessageFrame(frame.log)
 	for _, b in ipairs(tabButtons) do Skin.Frame(b) end
-	for _, g in pairs(groupFrames) do Skin.Frame(g) end
-	for _, b in ipairs(buttons) do Skin.Frame(b) end
 	for _, f in ipairs(skinnedFrames) do Skin.Frame(f) end
 	Skin.CloseButton(closeButton, frame, -STYLE.padding + 2, -STYLE.padding + 1)
 	Skin.Button(getglobal("GuildBankshuiDepositMoney"))
