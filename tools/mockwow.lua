@@ -310,7 +310,12 @@ function SetDesaturation(t, d) t:SetDesaturated(d == 1) end
 function MoneyFrame_Update(name, money) getglobal(name)._money = money end
 function StaticPopup_Show(which) table.insert(M.sent, "popup:" .. which) end
 MOCK_PFUI = false
-function IsAddOnLoaded(name) return MOCK_PFUI == true and name == "pfUI" end
+MOCK_BAGSHUI = false
+function IsAddOnLoaded(name)
+	if name == "pfUI" then return MOCK_PFUI == true end
+	if name == "Bagshui" then return MOCK_BAGSHUI == true end
+	return false
+end
 function ReloadUI() end
 function OpenStackSplitFrame(max, owner) M.splitOwner = owner end
 function DressUpItemLink() end

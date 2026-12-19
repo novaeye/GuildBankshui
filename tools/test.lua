@@ -1,6 +1,7 @@
 -- Offline checks for GuildBankshui. From the addon folder:
 --   C:\Tools\Lua\lua50.exe tools\test.lua   (and lua51.exe)
 
+MOCK_BAGSHUI = true
 dofile("tools/setup.lua")
 local M = MockWoW
 
@@ -253,6 +254,18 @@ GuildBankFrame:ClearAllPoints()
 GuildBankFrame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -2770, -2768)
 GuildBankshui.ShowClassic()
 check(GuildBankFrame:GetPoint(1) == "CENTER", "handoff restores center when the saved position is off screen")
+
+local styleSample = M.ButtonFor("Arcanite Bar")
+check(styleSample.icon._texCoord and styleSample.icon._texCoord[1] == 0.08, "item icon uses Bagshui's inset texcoord")
+check(styleSample.background._texCoord and styleSample.background._texCoord[1] == 0.13, "slot background uses Bagshui's inset texcoord")
+check(styleSample.border._backdrop.edgeFile == "Interface\\BUTTONS\\WHITE8X8", "quality border uses pfUI's solid edge")
+check(styleSample.border._backdrop.edgeSize <= 2, "quality border is a thin 1px line")
+check(styleSample.border._border[4] > 0, "common items keep a subtle border")
+check(styleSample.count._font and styleSample.count._font[3] == "OUTLINE", "count text has Bagshui's outline")
+local epicSample = M.ButtonFor("Nexus Crystal")
+check(epicSample.glow._texture == "Interface\\AddOns\\Bagshui\\Images\\ItemSlot\\Flat-InnerGlow", "glow uses Bagshui's flat texture")
+check(epicSample.glow._vertex and epicSample.glow._vertex[4] > 0, "epic items show a subtle glow")
+check(GuildBankshuiFrame._bg[4] == 0.99, "window background is opaque like Bagshui")
 
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
 if failed > 0 then os.exit(1) end
