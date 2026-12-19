@@ -21,7 +21,7 @@ Bagshui = {
 			itemSlotBorderTexture = "Interface\\BUTTONS\\WHITE8X8",
 			itemSlotEdgeSize = 1,
 			itemSlotInset = 0,
-			itemSlotBorderAnchor = 2,
+			itemSlotBorderAnchor = 2.2632612966601,
 			itemSlotBorderAlwaysShow = true,
 			itemSlotBorderDefaultColor = { r = 0.4, g = 0.4, b = 0.4, a = 0.5 },
 			itemSlotDecorationAnchor = 2,
@@ -181,6 +181,7 @@ GuildBankshui.SetView("all")
 M.Tick()
 local bsSkin = GuildBankshuiBagshuiSkin.Values()
 check(bsSkin.borderTexture == "Interface\\BUTTONS\\WHITE8X8", "reads Bagshui runtime border texture")
+check(math.abs(GuildBankshuiBagshuiSkin.VisualGap(3) - 7.5265225926602) < 0.001, "visual gap compensates border anchor")
 local skinnedButton = M.ButtonFor("Arcanite Bar")
 check(skinnedButton.icon._texCoord[1] == 0.08, "item icon uses Bagshui runtime texcoord")
 check(skinnedButton.border._backdrop.edgeSize == 1, "item border uses Bagshui runtime edge size")
