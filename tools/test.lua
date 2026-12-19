@@ -184,17 +184,15 @@ GuildBankshui.SetView("all")
 M.Tick()
 local bsSkin = GuildBankshuiBagshuiSkin.Values()
 check(bsSkin.borderTexture == "Interface\\BUTTONS\\WHITE8X8", "reads Bagshui runtime border texture")
-check(bsSkin.glowTexture == "Interface\\AddOns\\Bagshui\\Images\\ItemSlot\\Flat-InnerGlow", "resolves Bagshui relative texture path")
 local skinnedButton = M.ButtonFor("Arcanite Bar")
 check(skinnedButton.icon._texCoord[1] == 0.08, "item icon uses Bagshui runtime texcoord")
 check(skinnedButton.border._backdrop.edgeSize == 1, "item border uses Bagshui runtime edge size")
 check(M.ButtonFor("Runecloth").border:IsShown(), "borderAlwaysShow applies to common items")
-check(skinnedButton.glow._texture == "Interface\\Buttons\\UI-ActionButton-Border", "item glow uses a texture without corner artifacts")
+check(skinnedButton.glow == nil, "no glow texture is created")
 check(skinnedButton.count._font[1] == "Fonts\\Test.TTF", "count uses Bagshui runtime font")
 Bagshui = nil
 local fallbackSkin = GuildBankshuiBagshuiSkin.Values()
 check(fallbackSkin.borderTexture == "Interface\\Tooltips\\UI-Tooltip-Border", "falls back to Classic skin without Bagshui")
-check(skinnedButton.glow._layer == "OVERLAY", "quality glow renders above the icon")
 
 GuildBankFrame.shownCount = 0
 GuildBankFrame.hiddenCount = 0
