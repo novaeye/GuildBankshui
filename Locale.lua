@@ -77,7 +77,7 @@ local TYPES = {
 	["消耗品"] = "Consumable", ["任务"] = "Quest", ["钥匙"] = "Key",
 	["容器"] = "Container", ["箭袋"] = "Quiver", ["配方"] = "Recipe",
 	["商品"] = "Trade Goods", ["材料"] = "Reagent", ["护甲"] = "Armor",
-	["武器"] = "Weapon", ["杂项"] = "Miscellaneous", ["投射物"] = "Projectile",
+	["武器"] = "Weapon", ["其它"] = "Miscellaneous", ["杂项"] = "Miscellaneous", ["投射物"] = "Projectile",
 	["爆炸物"] = "Explosives",
 }
 local SUBTYPES = {
@@ -101,8 +101,8 @@ local TIP_IDS = {
 	{ "装备后绑定", "binds when equipped" },
 	{ "使用: 教你学会制", "use: teaches you how to" },
 	{ "召唤或解散一只可供骑乘的", "use: summons and dismisses a rideable" },
-	{ "坐骑收藏中增加一个新坐骑", "adds a mount to the player's mount collection" },
-	{ "伙伴收藏中增加一个新伙伴", "adds a companion to the player's companion collection" },
+	{ "坐骑收藏中增加一个新坐骑", "use: adds a mount to the player's mount collection" },
+	{ "伙伴收藏中增加一个新伙伴", "use: adds a companion to the player's companion collection" },
 	{ "右键点击以召唤或解散你的", "use: right click to summon and dismiss your" },
 }
 

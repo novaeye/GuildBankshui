@@ -144,6 +144,12 @@ local zh = GuildBankshuiLocale.Normalize({
 	tooltip = "使用: 恢复1050到1750点生命值。",
 })
 check(GuildBankshuiCategories.Classify(zh) == "PotionsHealth", "zhCN health potion normalizes to PotionsHealth")
+local mount = GuildBankshuiLocale.Normalize({
+	name = "坐骑", type = "杂项", tooltip = "使用：在玩家的坐骑收藏中增加一个新坐骑。",
+})
+check(GuildBankshuiCategories.Classify(mount) == "Mounts", "zhCN mount tooltip normalizes to Mounts")
+local scroll = GuildBankshuiLocale.Normalize({ name = "卷轴：力量 IV", type = "消耗品" })
+check(string.find(scroll.name, "^Scroll of", 1) ~= nil, "zhCN scroll prefix normalizes")
 check(GuildBankshuiLocale.Group("Trade Goods") == "商品", "group name is translated")
 
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
