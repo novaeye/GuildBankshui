@@ -189,5 +189,40 @@ GuildBank:AppendMoneyLog("1766127604;Nova;5;99")
 M.Tick()
 check(string.find(table.concat(GuildBankshuiLogFrame._messages or {}, "\n"), "99", 1, true) ~= nil, "appended money log repaints the log frame")
 
+local images = "Interface\\AddOns\\GuildBankshui\\Images\\"
+local infoIcons, bankIcons = 0, 0
+for _, child in ipairs(GuildBankshuiFrame._children) do
+	if child._normal and child._normal._texture then
+		if child._normal._texture == images .. "Info" then infoIcons = infoIcons + 1 end
+		if child._normal._texture == images .. "Bank" then bankIcons = bankIcons + 1 end
+	end
+end
+check(infoIcons == 1, "only one Info toolbar icon remains")
+check(bankIcons == 1, "only one Bank toolbar icon remains")
+
+local errorsBefore = table.getn(MockWoW.errors)
+SlashCmdList["GUILDBANKSHUI"]("log money")
+check(table.getn(MockWoW.errors) == errorsBefore + 1, "disabled log command prints one message")
+check(string.find(MockWoW.errors[table.getn(MockWoW.errors)], "暂时关闭", 1, true) ~= nil, "log command reports it is disabled")
+check(GuildBankshuiFrame.logTitle._shown == false, "log command does not open a log pane")
+
+GuildBankFrame.shownCount = 0
+GuildBankFrame.hiddenCount = 0
+GuildBankshui.ShowClassic()
+check((GuildBankFrame.shownCount or 0) >= 1, "handoff explicitly shows Turtle's bank window")
+check((GuildBankFrame.hiddenCount or 0) == 0, "handoff does not close the bank")
+
+MOCK_PFUI = true
+pfUI = { api = {
+	CreateBackdrop = function() end,
+	SkinCloseButton = function(button) button._pfuiClose = true end,
+} }
+GuildBankshuiSkin.SetMode("auto")
+local testClose = CreateFrame("Button")
+GuildBankshuiSkin.CloseButton(testClose, nil, 0, 0)
+check(testClose._pfuiClose == true, "close button uses pfUI close skin")
+pfUI = nil
+MOCK_PFUI = false
+
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
 if failed > 0 then os.exit(1) end

@@ -43,11 +43,13 @@ function Region:SetHeight(h) self._h = h end
 function Region:GetWidth() local l, b, r, t = self:Rect() return r - l end
 function Region:GetHeight() local l, b, r, t = self:Rect() return t - b end
 function Region:Show()
+	self.shownCount = (self.shownCount or 0) + 1
 	if self._shown then return end
 	self._shown = true
 	if self._scripts.OnShow then local old = this this = self self._scripts.OnShow() this = old end
 end
 function Region:Hide()
+	self.hiddenCount = (self.hiddenCount or 0) + 1
 	if not self._shown then return end
 	self._shown = false
 	if self._scripts.OnHide then local old = this this = self self._scripts.OnHide() this = old end
@@ -299,7 +301,8 @@ function GetGuildInfo() return "OwO" end
 function SetDesaturation(t, d) t:SetDesaturated(d == 1) end
 function MoneyFrame_Update(name, money) getglobal(name)._money = money end
 function StaticPopup_Show(which) table.insert(M.sent, "popup:" .. which) end
-function IsAddOnLoaded() return false end
+MOCK_PFUI = false
+function IsAddOnLoaded(name) return MOCK_PFUI == true and name == "pfUI" end
 function ReloadUI() end
 function OpenStackSplitFrame(max, owner) M.splitOwner = owner end
 function DressUpItemLink() end
