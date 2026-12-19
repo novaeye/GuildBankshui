@@ -1,6 +1,39 @@
 -- Offline checks for GuildBankshui. From the addon folder:
 --   C:\Tools\Lua\lua50.exe tools\test.lua   (and lua51.exe)
 
+MOCK_BAGSHUI = true
+Bagshui = {
+	components = {
+		Bags = {},
+		Util = {
+			GetFullTexturePath = function(path)
+				if string.find(path, "\\", 1, true) then return path end
+				return "Interface\\AddOns\\Bagshui\\Images\\" .. path
+			end,
+		},
+	},
+	environment = {
+		BsSkin = {
+			itemSlotIconTexCoord = { 0.08, 0.92, 0.08, 0.92 },
+			itemSlotIconAnchor = 1,
+			itemSlotBackgroundTexCoord = { 0.13, 0.87, 0.13, 0.87 },
+			itemSlotBorderTexture = "Interface\\BUTTONS\\WHITE8X8",
+			itemSlotEdgeSize = 1,
+			itemSlotInset = 0,
+			itemSlotBorderAnchor = 2,
+			itemSlotBorderAlwaysShow = true,
+			itemSlotBorderDefaultColor = { r = 0.4, g = 0.4, b = 0.4, a = 0.5 },
+			itemSlotInnerGlowTexture = "ItemSlot\\Flat-InnerGlow",
+			itemSlotInnerGlowAnchor = 18,
+			itemSlotInnerGlowOpacity = 0.4,
+			itemSlotDecorationAnchor = 2,
+			itemSlotFont = "Fonts\\Test.TTF",
+			itemSlotFontSize = 11,
+			itemSlotFontStyle = "OUTLINE",
+			itemSlotTextureDimmedOpacity = 0.25,
+		},
+	},
+}
 dofile("tools/setup.lua")
 local M = MockWoW
 
@@ -145,6 +178,19 @@ local zh = GuildBankshuiLocale.Normalize({
 })
 check(GuildBankshuiCategories.Classify(zh) == "PotionsHealth", "zhCN health potion normalizes to PotionsHealth")
 check(GuildBankshuiLocale.Group("Trade Goods") == "商品", "group name is translated")
+
+local bsSkin = GuildBankshuiBagshuiSkin.Values()
+check(bsSkin.borderTexture == "Interface\\BUTTONS\\WHITE8X8", "reads Bagshui runtime border texture")
+check(bsSkin.glowTexture == "Interface\\AddOns\\Bagshui\\Images\\ItemSlot\\Flat-InnerGlow", "resolves Bagshui relative texture path")
+local skinnedButton = M.ButtonFor("Arcanite Bar")
+check(skinnedButton.icon._texCoord[1] == 0.08, "item icon uses Bagshui runtime texcoord")
+check(skinnedButton.border._backdrop.edgeSize == 1, "item border uses Bagshui runtime edge size")
+check(skinnedButton.border:IsShown(), "common item keeps Bagshui's subtle border")
+check(skinnedButton.glow._texture == "Interface\\AddOns\\Bagshui\\Images\\ItemSlot\\Flat-InnerGlow", "item glow uses Bagshui runtime texture")
+check(skinnedButton.count._font[1] == "Fonts\\Test.TTF", "count uses Bagshui runtime font")
+Bagshui = nil
+local fallbackSkin = GuildBankshuiBagshuiSkin.Values()
+check(fallbackSkin.borderTexture == "Interface\\Tooltips\\UI-Tooltip-Border", "falls back to Classic skin without Bagshui")
 
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
 if failed > 0 then os.exit(1) end

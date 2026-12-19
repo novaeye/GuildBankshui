@@ -290,6 +290,8 @@ function GetGuildInfo() return "OwO" end
 function SetDesaturation(t, d) t:SetDesaturated(d == 1) end
 function MoneyFrame_Update(name, money) getglobal(name)._money = money end
 function StaticPopup_Show(which) table.insert(M.sent, "popup:" .. which) end
+MOCK_BAGSHUI = false
+function IsAddOnLoaded(name) return name == "Bagshui" and MOCK_BAGSHUI == true end
 function OpenStackSplitFrame(max, owner) M.splitOwner = owner end
 function DressUpItemLink() end
 function PanelTemplates_SetTab() end
