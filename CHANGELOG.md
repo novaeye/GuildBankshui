@@ -2,6 +2,16 @@
 
 All notable changes to this addon are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-19
+
+### Added
+- Chinese interface for every player-visible string, including category names, tooltips and slash command feedback; zhCN item types and tooltip text are normalized so the existing category rules still apply.
+- Item log and money log views inside the GuildBankshui window, reading Turtle's `GuildBank.log` / `GuildBank.moneyLog` without extra server requests; all-tabs item log is sorted newest first.
+- Automatic pfUI styling when pfUI is loaded; original Bagshui-style appearance otherwise.
+- `/gbshui log items|item|money` and `/gbshui skin auto|bagshui`.
+
+[1.1.0]: https://github.com/novaeye/GuildBankshui/releases/tag/v1.1.0
+
 ## [1.0.0] - 2026-12-04
 
 ### Added
