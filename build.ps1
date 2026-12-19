@@ -4,7 +4,7 @@
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $name = 'GuildBankshui'
-$files = @('GuildBankshui.toc', 'Layout.lua', 'Locale.lua', 'BagshuiSkin.lua', 'Categories.lua', 'GuildBankshui.lua', 'Images/Bank.blp', 'Images/Clear.blp', 'Images/EmptySlot.blp', 'Images/Info.blp', 'Images/Search.blp', 'README.md', 'CHANGELOG.md', 'LICENSE')
+$files = @('GuildBankshui.toc', 'Layout.lua', 'Locale.lua', 'BagshuiSkin.lua', 'pfui-skin.lua', 'Categories.lua', 'GuildBankshui.lua', 'Images/Bank.blp', 'Images/Clear.blp', 'Images/EmptySlot.blp', 'Images/Info.blp', 'Images/Search.blp', 'README.md', 'CHANGELOG.md', 'LICENSE')
 
 $toc = Get-Content (Join-Path $root "$name.toc")
 $version = ($toc | Where-Object { $_ -match '^## Version:\s*(.+)$' } | ForEach-Object { $Matches[1].Trim() }) | Select-Object -First 1

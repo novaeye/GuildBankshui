@@ -60,7 +60,7 @@ Categories match on item type, name and tooltip text, using the same enUS string
 
 The `tools` folder runs the addon outside the game:
 
-- `tools\test.lua` runs 56 checks against a stand-in WoW API and a fake guild bank: grouping, sorting, search, withdraw, deposit, split, tab switching, and handing over to Turtle's window and back.
+- `tools\test.lua` runs offline checks against a stand-in WoW API and a fake guild bank: grouping, sorting, search, withdraw, deposit, split, tab switching, Chinese localization, handoff, layout gaps and optional pfUI/Bagshui skin integration.
 
   ```powershell
   C:\Tools\Lua\lua50.exe tools\test.lua
