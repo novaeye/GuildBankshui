@@ -304,7 +304,12 @@ function GetGuildInfo() return "OwO" end
 function SetDesaturation(t, d) t:SetDesaturated(d == 1) end
 function MoneyFrame_Update(name, money) getglobal(name)._money = money end
 function StaticPopup_Show(which) table.insert(M.sent, "popup:" .. which) end
-function IsAddOnLoaded(name) return name == "Bagshui" and MOCK_BAGSHUI == true end
+MOCK_PFUI = false
+function IsAddOnLoaded(name)
+	if name == "Bagshui" then return MOCK_BAGSHUI == true end
+	if name == "pfUI" then return MOCK_PFUI == true end
+	return false
+end
 function OpenStackSplitFrame(max, owner) M.splitOwner = owner end
 function DressUpItemLink() end
 function PanelTemplates_SetTab() end

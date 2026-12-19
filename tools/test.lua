@@ -32,6 +32,11 @@ Bagshui = {
 		},
 	},
 }
+MOCK_PFUI = true
+pfUI = { api = {
+	SkinButton = function(button) button._pfuiButton = true end,
+	SkinCloseButton = function(button, parent, x, y) button._pfuiClose = { parent, x, y } end,
+} }
 dofile("tools/setup.lua")
 local M = MockWoW
 
@@ -210,6 +215,25 @@ GuildBankFrame:ClearAllPoints()
 GuildBankFrame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -2770, -2768)
 GuildBankshui.ShowClassic()
 check(GuildBankFrame:GetPoint(1) == "CENTER", "handoff restores center when Turtle's window is off screen")
+
+local deposit = getglobal("GuildBankshuiDepositMoney")
+local withdraw = getglobal("GuildBankshuiWithdrawMoney")
+check(deposit:GetWidth() == 88 and deposit:GetHeight() == 24, "deposit button is enlarged")
+check(withdraw:GetWidth() == 88 and withdraw:GetHeight() == 24, "withdraw button is enlarged")
+local _, _, _, depositX, depositY = deposit:GetPoint(1)
+check(depositX == 0 and depositY == 6, "money buttons are spaced below the tabs")
+check(GuildBankshuiFrame.footer:GetHeight() == 56, "footer is tall enough for the buttons")
+check(deposit._pfuiButton == true and withdraw._pfuiButton == true, "money buttons use pfUI skin")
+local pfuiCloseCount = 0
+for _, child in ipairs(GuildBankshuiFrame._children) do
+	if child._pfuiClose then pfuiCloseCount = pfuiCloseCount + 1 end
+end
+check(pfuiCloseCount == 1, "close button uses pfUI skin")
+pfUI = nil
+MOCK_PFUI = false
+local plainButton = CreateFrame("Button")
+GuildBankshuiPfuiSkin.Button(plainButton)
+check(plainButton._pfuiButton == nil, "pfUI skin is a no-op without pfUI")
 
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
 if failed > 0 then os.exit(1) end
