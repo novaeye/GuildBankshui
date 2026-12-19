@@ -226,5 +226,28 @@ check(testClose._pfuiClose == true, "close button uses pfUI close skin")
 pfUI = nil
 MOCK_PFUI = false
 
+GuildBankFrame:ClearAllPoints()
+GuildBankFrame:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", -2000, -2000)
+GuildBankshui.ShowClassic()
+local point = GuildBankFrame:GetPoint(1)
+check(point == "CENTER", "handoff restores the default center anchor without saved points")
+
+MOCK_PFUI = true
+pfUI = { api = {
+	CreateBackdrop = function(f) f._pfuiFrame = true end,
+	CreateBackdropShadow = function() end,
+	SkinButton = function() end,
+	SkinCloseButton = function(button) button._pfuiClose = true end,
+	GetStringColor = function() return 1, 1, 1, 1 end,
+} }
+GuildBankshuiSkin.SetMode("auto")
+GuildBankshui.SetPane("items")
+M.Tick()
+local pfuiItemButtons = 0
+for _, b in ipairs(M.Buttons()) do if b.pfui_skinned then pfuiItemButtons = pfuiItemButtons + 1 end end
+check(pfuiItemButtons == 0, "item slots keep Bagshui-style borders under pfUI")
+pfUI = nil
+MOCK_PFUI = false
+
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
 if failed > 0 then os.exit(1) end
