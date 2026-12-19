@@ -187,6 +187,15 @@ check(skinnedButton.border._backdrop.edgeSize == 1, "item border uses Bagshui ru
 check(M.ButtonFor("Runecloth").border:IsShown(), "borderAlwaysShow applies to common items")
 check(skinnedButton.glow == nil, "no glow texture is created")
 check(skinnedButton.count._font[1] == "Fonts\\Test.TTF", "count uses Bagshui runtime font")
+
+local gapParams = { slot = 10, gap = 3, rowGap = 3, groupGap = 6, groupPadding = 0, labelHeight = 2 }
+local gapLayout = GuildBankshuiLayout.Compute({
+	{ { count = 2 }, { count = 2 } },
+	{ { count = 2 } },
+}, 4, gapParams)
+check(gapLayout.groups[3].y == 17, "row gap separates vertical lines")
+local gapOffsetX = GuildBankshuiLayout.SlotOffset({ columns = 2 }, 2, gapParams)
+check(gapOffsetX == 13, "slot gap separates adjacent items")
 Bagshui = nil
 local fallbackSkin = GuildBankshuiBagshuiSkin.Values()
 check(fallbackSkin.borderTexture == "Interface\\Tooltips\\UI-Tooltip-Border", "falls back to Classic skin without Bagshui")
