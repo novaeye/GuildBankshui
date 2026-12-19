@@ -69,6 +69,7 @@ end
 ---@return table { groups = { {group, x, y, width, height, columns, rows} }, width, height }
 function Layout.Compute(rows, columns, p)
 	local stride = p.slot + p.gap
+	local rowGap = p.rowGap or p.groupGap
 	local result = { groups = {}, width = 0, height = 0 }
 	local y = 0
 
@@ -95,11 +96,11 @@ function Layout.Compute(rows, columns, p)
 			end
 			x = x - p.groupGap
 			if x > result.width then result.width = x end
-			y = y + p.labelHeight + lineHeight + p.groupGap
+			y = y + p.labelHeight + lineHeight + rowGap
 		end
 	end
 
-	if y > 0 then y = y - p.groupGap end
+	if y > 0 then y = y - rowGap end
 	result.height = y
 
 	-- a label may use the room up to the next group, or to the window edge for the last group of a line

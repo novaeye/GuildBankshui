@@ -45,7 +45,7 @@ local STYLE = {
 	footerHeight = 46,
 	minWidth = 400,
 	dimmed = 0.25,
-	layout = { gap = 2, groupGap = 6, groupPadding = 4, labelHeight = 14 },
+	layout = { gap = 3, rowGap = 3, groupGap = 6, groupPadding = 4, labelHeight = 14 },
 }
 
 local db
@@ -704,7 +704,7 @@ local function Refresh()
 
 	local SL = STYLE.layout
 	local p = {
-		slot = db.itemSize, gap = SL.gap, groupGap = SL.groupGap,
+		slot = db.itemSize, gap = SL.gap, rowGap = SL.rowGap, groupGap = SL.groupGap,
 		groupPadding = SL.groupPadding, labelHeight = SL.labelHeight,
 	}
 	local chromeHeight = 2 * STYLE.padding + STYLE.headerHeight + STYLE.footerHeight + 8
