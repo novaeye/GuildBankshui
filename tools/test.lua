@@ -189,7 +189,7 @@ local skinnedButton = M.ButtonFor("Arcanite Bar")
 check(skinnedButton.icon._texCoord[1] == 0.08, "item icon uses Bagshui runtime texcoord")
 check(skinnedButton.border._backdrop.edgeSize == 1, "item border uses Bagshui runtime edge size")
 check(M.ButtonFor("Runecloth").border:IsShown(), "borderAlwaysShow applies to common items")
-check(skinnedButton.glow._texture == "Interface\\AddOns\\Bagshui\\Images\\ItemSlot\\Flat-InnerGlow", "item glow uses Bagshui runtime texture")
+check(skinnedButton.glow._texture == "Interface\\Buttons\\UI-ActionButton-Border", "item glow uses a texture without corner artifacts")
 check(skinnedButton.count._font[1] == "Fonts\\Test.TTF", "count uses Bagshui runtime font")
 Bagshui = nil
 local fallbackSkin = GuildBankshuiBagshuiSkin.Values()
