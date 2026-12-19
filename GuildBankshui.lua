@@ -19,7 +19,6 @@ local Locale = GuildBankshuiLocale
 local L = Locale.L
 local BSkin = GuildBankshuiBagshuiSkin
 local SKIN = BSkin.Values()
-local Pfui = GuildBankshuiPfuiSkin
 
 local MAX_TABS = 5
 local MAX_SLOTS = 98
@@ -519,7 +518,6 @@ end
 ---------------------------------------------------------------------------------------------------
 
 local tabButtons = {}
-local closeButton
 
 local OFFSCREEN_POINT = "TOPRIGHT"
 local OFFSCREEN_X, OFFSCREEN_Y = -2000, -2000
@@ -893,7 +891,7 @@ local function CreateWindow()
 	frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", pad + 2, -pad - 4)
 	frame.title:SetTextColor(1, 1, 1)
 
-	local close = CreateFrame("Button", nil, frame)
+	local close = CreateFrame("Button", "GuildBankshuiCloseButton", frame)
 	close:SetWidth(18)
 	close:SetHeight(18)
 	close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -pad + 2, -pad + 1)
@@ -905,8 +903,6 @@ local function CreateWindow()
 	close:GetHighlightTexture():SetBlendMode("ADD")
 	close:GetHighlightTexture():SetTexCoord(0.2, 0.75, 0.25, 0.75)
 	close:SetScript("OnClick", function() frame:Hide() end)
-	closeButton = close
-	Pfui.CloseButton(close, frame, -STYLE.padding + 2, -STYLE.padding + 1)
 
 	local classic = ToolbarButton(frame, IMG .. "Bank", L.BankWindow, L.BankWindowTip, ShowClassic)
 	classic:SetPoint("RIGHT", close, "LEFT", -11, 0)
@@ -951,7 +947,6 @@ local function CreateWindow()
 	deposit:SetPoint("BOTTOMLEFT", frame.footer, "BOTTOMLEFT", 0, 6)
 	deposit:SetText(L.Deposit)
 	deposit:SetScript("OnClick", function() StaticPopup_Show("GUILDBANK_DEPOSIT_MONEY") end)
-	Pfui.Button(deposit)
 
 	local withdraw = CreateFrame("Button", "GuildBankshuiWithdrawMoney", frame.footer, "UIPanelButtonTemplate")
 	withdraw:SetWidth(88)
@@ -959,7 +954,6 @@ local function CreateWindow()
 	withdraw:SetPoint("LEFT", deposit, "RIGHT", 4, 0)
 	withdraw:SetText(L.Withdraw)
 	withdraw:SetScript("OnClick", function() StaticPopup_Show("GUILDBANK_WITHDRAW_MONEY") end)
-	Pfui.Button(withdraw)
 
 	-- way back from Turtle's window
 	local back = CreateFrame("Button", "GuildBankshuiBackButton", GuildBankFrame, "UIPanelButtonTemplate")
@@ -1040,15 +1034,6 @@ local function Slash(msg)
 	end
 end
 
-local skinLoader = CreateFrame("Frame")
-skinLoader:RegisterEvent("ADDON_LOADED")
-skinLoader:SetScript("OnEvent", function()
-	if arg1 ~= "pfUI" or not frame then return end
-	Pfui.Button(getglobal("GuildBankshuiDepositMoney"))
-	Pfui.Button(getglobal("GuildBankshuiWithdrawMoney"))
-	Pfui.CloseButton(closeButton, frame, -STYLE.padding + 2, -STYLE.padding + 1)
-end)
-
 local loader = CreateFrame("Frame")
 loader:RegisterEvent("VARIABLES_LOADED")
 loader:SetScript("OnEvent", function()
@@ -1062,6 +1047,7 @@ loader:SetScript("OnEvent", function()
 		InstallHooks()
 	end
 	PlaceWindow()
+	GuildBankshuiPfuiSkin.Register()
 end)
 
 SLASH_GUILDBANKSHUI1 = "/gbshui"
