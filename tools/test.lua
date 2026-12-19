@@ -194,6 +194,17 @@ check(skinnedButton.count._font[1] == "Fonts\\Test.TTF", "count uses Bagshui run
 Bagshui = nil
 local fallbackSkin = GuildBankshuiBagshuiSkin.Values()
 check(fallbackSkin.borderTexture == "Interface\\Tooltips\\UI-Tooltip-Border", "falls back to Classic skin without Bagshui")
+check(skinnedButton.glow._layer == "OVERLAY", "quality glow renders above the icon")
+
+GuildBankFrame.shownCount = 0
+GuildBankFrame.hiddenCount = 0
+GuildBankshui.ShowClassic()
+check((GuildBankFrame.shownCount or 0) >= 1, "handoff explicitly shows Turtle's bank window")
+check((GuildBankFrame.hiddenCount or 0) == 0, "handoff does not close the bank")
+GuildBankFrame:ClearAllPoints()
+GuildBankFrame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -2770, -2768)
+GuildBankshui.ShowClassic()
+check(GuildBankFrame:GetPoint(1) == "CENTER", "handoff restores center when Turtle's window is off screen")
 
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
 if failed > 0 then os.exit(1) end

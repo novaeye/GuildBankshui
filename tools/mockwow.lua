@@ -43,11 +43,13 @@ function Region:SetHeight(h) self._h = h end
 function Region:GetWidth() local l, b, r, t = self:Rect() return r - l end
 function Region:GetHeight() local l, b, r, t = self:Rect() return t - b end
 function Region:Show()
+	self.shownCount = (self.shownCount or 0) + 1
 	if self._shown then return end
 	self._shown = true
 	if self._scripts.OnShow then local old = this this = self self._scripts.OnShow() this = old end
 end
 function Region:Hide()
+	self.hiddenCount = (self.hiddenCount or 0) + 1
 	if not self._shown then return end
 	self._shown = false
 	if self._scripts.OnHide then local old = this this = self self._scripts.OnHide() this = old end
@@ -90,7 +92,11 @@ function Region:SetAllPoints(r)
 	self._points = { { "TOPLEFT", r, "TOPLEFT", 0, 0 }, { "BOTTOMRIGHT", r, "BOTTOMRIGHT", 0, 0 } }
 end
 function Region:GetNumPoints() return table.getn(self._points) end
-function Region:GetPoint(i) local p = self._points[i or 1] return p[1], p[2], p[3], p[4], p[5] end
+function Region:GetPoint(i)
+	local p = self._points[i or 1]
+	if not p then return nil end
+	return p[1], p[2], p[3], p[4], p[5]
+end
 
 local function anchorPos(l, b, r, t, point)
 	local x = (l + r) / 2
@@ -131,7 +137,11 @@ function Region:Rect()
 	return L, B, R, T
 end
 function Region:GetLeft() local l = self:Rect() return l end
+function Region:GetRight() local _, _, r = self:Rect() return r end
 function Region:GetTop() local _, _, _, t = self:Rect() return t end
+function Region:GetBottom() local _, b = self:Rect() return b end
+function GetScreenWidth() return SCREEN_W end
+function GetScreenHeight() return SCREEN_H end
 
 -- scripts
 function Region:SetScript(event, fn) self._scripts[event] = fn end
