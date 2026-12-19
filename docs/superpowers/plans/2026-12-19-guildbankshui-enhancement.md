@@ -40,6 +40,12 @@ check(M.GroupOf(M.ButtonFor("Gold Dust")) == "垃圾", "gray item is in 垃圾")
 check(M.GroupOf(empty) == "空槽", "empty stack is in 空槽")
 ```
 
+把 `tools/test.lua:32` 也改为中文组名（否则排序断言取不到物品）：
+
+```lua
+for _, b in ipairs(buttons) do if M.GroupOf(b) == "商品" then table.insert(tradeGoods, b.entry.name) end end
+```
+
 把 `tools/test.lua:42-56` 的 `groups` 表替换为：
 
 ```lua
@@ -213,7 +219,7 @@ end
 			local group = { name = GuildBankshuiLocale.Group(def.name), entries = {} }
 ```
 
-- [ ] **Step 5: 让离线加载器加载新模块**：把 `tools/setup.lua:4-8` 替换为：
+- [ ] **Step 5: 让游戏和离线加载器都加载新模块**：把 `GuildBankshui.toc` 的加载段在 `Layout.lua` 之后插入 `Locale.lua`（Position 保持在 `Categories.lua` 之前）；把 `tools/setup.lua:4-8` 替换为：
 
 ```lua
 dofile("tools/mockwow.lua")
@@ -227,7 +233,7 @@ dofile("GuildBankshui.lua")
 
 - [ ] **Step 6: 运行测试确认通过**：`& $LUA tools/test.lua`，预期 `... passed, 0 failed`，且新增的两条断言通过。
 
-- [ ] **Step 7: 提交**：`& 'D:\Git\bin\git.exe' -C . add Locale.lua Categories.lua tools/test.lua tools/setup.lua; & 'D:\Git\bin\git.exe' -C . commit -m "feat: add Chinese locale and zhCN category normalization"`。
+- [ ] **Step 7: 提交**：`& 'D:\Git\bin\git.exe' -C . add Locale.lua Categories.lua GuildBankshui.toc tools/test.lua tools/setup.lua; & 'D:\Git\bin\git.exe' -C . commit -m "feat: add Chinese locale and zhCN category normalization"`。
 
 ---
 
