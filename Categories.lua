@@ -8,7 +8,6 @@
 
 GuildBankshuiCategories = {}
 local Categories = GuildBankshuiCategories
-local Locale = GuildBankshuiLocale
 
 local function has(text, fragment)
 	return text ~= nil and string.find(text, fragment, 1, true) ~= nil
@@ -152,7 +151,7 @@ function Categories.Build(entries, emptySlots)
 	for _, layoutRow in ipairs(Categories.rows) do
 		local row = {}
 		for _, def in ipairs(layoutRow) do
-			local group = { name = Locale.Group(def.name), entries = {} }
+			local group = { name = GuildBankshuiLocale.Group(def.name), entries = {} }
 			for _, id in ipairs(def.categories) do
 				if id == "EmptySlot" then
 					if emptySlots and emptySlots > 0 then

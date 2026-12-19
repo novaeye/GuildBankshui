@@ -43,13 +43,11 @@ function Region:SetHeight(h) self._h = h end
 function Region:GetWidth() local l, b, r, t = self:Rect() return r - l end
 function Region:GetHeight() local l, b, r, t = self:Rect() return t - b end
 function Region:Show()
-	self.shownCount = (self.shownCount or 0) + 1
 	if self._shown then return end
 	self._shown = true
 	if self._scripts.OnShow then local old = this this = self self._scripts.OnShow() this = old end
 end
 function Region:Hide()
-	self.hiddenCount = (self.hiddenCount or 0) + 1
 	if not self._shown then return end
 	self._shown = false
 	if self._scripts.OnHide then local old = this this = self self._scripts.OnHide() this = old end
@@ -92,11 +90,7 @@ function Region:SetAllPoints(r)
 	self._points = { { "TOPLEFT", r, "TOPLEFT", 0, 0 }, { "BOTTOMRIGHT", r, "BOTTOMRIGHT", 0, 0 } }
 end
 function Region:GetNumPoints() return table.getn(self._points) end
-function Region:GetPoint(i)
-	local p = self._points[i or 1]
-	if not p then return nil end
-	return p[1], p[2], p[3], p[4], p[5]
-end
+function Region:GetPoint(i) local p = self._points[i or 1] return p[1], p[2], p[3], p[4], p[5] end
 
 local function anchorPos(l, b, r, t, point)
 	local x = (l + r) / 2
@@ -137,11 +131,7 @@ function Region:Rect()
 	return L, B, R, T
 end
 function Region:GetLeft() local l = self:Rect() return l end
-function Region:GetRight() local _, _, r = self:Rect() return r end
 function Region:GetTop() local _, _, _, t = self:Rect() return t end
-function Region:GetBottom() local _, b = self:Rect() return b end
-function GetScreenWidth() return SCREEN_W end
-function GetScreenHeight() return SCREEN_H end
 
 -- scripts
 function Region:SetScript(event, fn) self._scripts[event] = fn end
@@ -214,7 +204,6 @@ function Region:GetTextColor() local c = self._textColor or { 1, 1, 1, 1 } retur
 function Region:SetJustifyH(j) self._justifyH = j end
 function Region:GetTextWidth() return textWidth(self) end
 function Region:SetFontObject(o) self._fontSize = 10 end
-function Region:SetFont(path, size, flags) self._font = { path, size, flags } self._fontSize = size end
 function Region:ClearFocus() if self._focus then self._focus = false self:Fire("OnEditFocusLost") end end
 function Region:SetFocus() self._focus = true self:Fire("OnEditFocusGained") end
 
@@ -248,15 +237,7 @@ function Region:ClearLines()
 	end
 	self._lines = {}
 end
-math.mod = math.mod or function(a, b) return a - b * math.floor(a / b) end
-table.getn = table.getn or function(t) return #t end
-function date(format, time) return os.date(format, time) end
 function Region:AddLine(text) self._lines = self._lines or {} table.insert(self._lines, { text, 1, 1, 1 }) end
-function Region:AddMessage(text)
-	self._messages = self._messages or {}
-	table.insert(self._messages, text)
-end
-function Region:Clear() self._messages = {} end
 
 local templates = {
 	SmallMoneyFrameTemplate = function(f)
@@ -309,14 +290,6 @@ function GetGuildInfo() return "OwO" end
 function SetDesaturation(t, d) t:SetDesaturated(d == 1) end
 function MoneyFrame_Update(name, money) getglobal(name)._money = money end
 function StaticPopup_Show(which) table.insert(M.sent, "popup:" .. which) end
-MOCK_PFUI = false
-MOCK_BAGSHUI = false
-function IsAddOnLoaded(name)
-	if name == "pfUI" then return MOCK_PFUI == true end
-	if name == "Bagshui" then return MOCK_BAGSHUI == true end
-	return false
-end
-function ReloadUI() end
 function OpenStackSplitFrame(max, owner) M.splitOwner = owner end
 function DressUpItemLink() end
 function PanelTemplates_SetTab() end

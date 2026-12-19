@@ -5,14 +5,11 @@ GuildBankshuiLocale = {}
 local Locale = GuildBankshuiLocale
 
 Locale.L = {
-	Addon = "GuildBankshui",
 	NotFound = "未找到乌龟服公会银行，插件未加载。",
 	Title = "公会银行",
 	Search = "搜索",
 	AllTabs = "全部标签",
-	AllTabsTip = "同时显示所有标签。",
-	ItemLog = "物品日志",
-	MoneyLog = "金币日志",
+	AllTabsTip = "同时显示所有标签。存入目标：",
 	Items = "物品",
 	BankWindow = "原始银行窗口",
 	BankWindowTip = "日志、金币日志、标签设置和购买标签。打开后本窗口关闭，直到下次打开银行。",
@@ -28,40 +25,18 @@ Locale.L = {
 	Deposit = "存入金币",
 	Withdraw = "取出金币",
 	Tab = "标签 %d",
-	NoLog = "暂无日志",
-	LogLoading = "银行日志加载中...",
-	LogDisabled = "日志功能暂时关闭，等待重新设计。",
-	Unknown = "未知物品",
-	Gold = "金",
-	Silver = "银",
-	Copper = "铜",
-	Action = {
-		[0] = "取出", [1] = "存入", [7] = "销毁",
-		[2] = "解锁公会银行", [6] = "解锁标签（银行金币）",
-		[3] = "解锁标签（个人金币）", [4] = "取出金币", [5] = "存入金币",
-	},
 	Chat = {
 		On = "已启用本窗口。",
 		Off = "已关闭本窗口（使用原始银行窗口）。",
 		Columns = "每行格子数：%d",
 		Size = "格子大小：%d",
 		Reset = "窗口位置已重置。",
-		Pane = "当前视图：%s",
-		Skin = "外观模式：%s",
-	},
-	PaneNames = {
-		items = "物品", itemLog = "物品日志", moneyLog = "金币日志",
-	},
-	SkinNames = {
-		auto = "自动（跟随 pfUI）", bagshui = "原版 Bagshui 风格",
 	},
 	HelpLines = {
 		"/gbshui on | off  使用本窗口或原始窗口",
 		"/gbshui columns <8-30>  每行格子数（当前 %d）",
 		"/gbshui size <24-48>  格子大小（当前 %d）",
 		"/gbshui tab | all  显示所选标签或全部标签",
-		"/gbshui log  日志功能暂时关闭",
-		"/gbshui skin auto|bagshui  外观模式",
 		"/gbshui reset  窗口回到屏幕中央",
 	},
 }

@@ -118,24 +118,6 @@ GuildBank = {
 	guildInfo = { name = "OwO", rankIndex = 1 },
 }
 for tab = 1, 5 do GuildBank.items[tab] = {} end
-GuildBank.log = {}
-for tab = 1, 5 do GuildBank.log[tab] = {} end
-GuildBank.moneyLog = {}
-function GuildBank:AppendLog(tab, line)
-	local _, _, stamp, player, action, item = string.find(line, "^(%d+);([^;]+);(%d+);(%d+)")
-	table.insert(self.log[tab], {
-		stamp = tonumber(stamp), player = player, action = tonumber(action),
-		item = tonumber(item), name = "Item " .. item, quality = 1, count = 1,
-		randomProperty = 0, enchant = 0,
-	})
-end
-function GuildBank:AppendMoneyLog(line)
-	local _, _, stamp, player, action, money = string.find(line, "^(%d+);([^;]+);(%d+);(%d+)")
-	table.insert(self.moneyLog, {
-		stamp = tonumber(stamp), player = player,
-		action = tonumber(action), money = tonumber(money),
-	})
-end
 for tab, list in ipairs(CONTENTS) do
 	GuildBank.tabs.info[tab] = { name = TAB_INFO[tab].name, icon = TAB_INFO[tab].icon, withdrawals = 0, minrank = 9 }
 	for slot, spec in ipairs(list) do
