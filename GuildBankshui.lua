@@ -55,7 +55,7 @@ local elapsed = 0
 local pending = false  -- some items weren't in the item cache yet
 local query = ""
 local classicThisVisit = false
-local switchingToClassic = false
+local handoffToClassic = false
 local turtlePoints
 local lastPickup
 local lastLayoutKey
@@ -436,7 +436,7 @@ local function CreateItemButton(index, parent)
 	b.icon:SetPoint("TOPLEFT", b, "TOPLEFT", iconAnchor, -iconAnchor)
 	b.icon:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -iconAnchor, iconAnchor)
 
-	b.glow = b:CreateTexture(nil, "ARTWORK")
+	b.glow = b:CreateTexture(nil, "OVERLAY")
 	b.glow:SetTexture(SKIN.glowTexture)
 	b.glow:SetBlendMode("ADD")
 
@@ -530,36 +530,66 @@ end
 
 local tabButtons = {}
 
-local function HideTurtleWindow()
-	if turtlePoints then return end
-	turtlePoints = {}
-	for i = 1, GuildBankFrame:GetNumPoints() do
-		local point, relativeTo, relativePoint, x, y = GuildBankFrame:GetPoint(i)
-		table.insert(turtlePoints, { point, relativeTo, relativePoint, x, y })
-	end
+local OFFSCREEN_POINT = "TOPRIGHT"
+local OFFSCREEN_X, OFFSCREEN_Y = -2000, -2000
+
+local function DefaultTurtleWindow()
 	GuildBankFrame:ClearAllPoints()
-	GuildBankFrame:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", -2000, -2000)
+	GuildBankFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 end
 
-local function RestoreTurtleWindow()
-	if not turtlePoints then return end
+local function TurtleWindowOnScreen()
+	local left = GuildBankFrame:GetLeft()
+	local right = GuildBankFrame:GetRight()
+	local bottom = GuildBankFrame:GetBottom()
+	local top = GuildBankFrame:GetTop()
+	local screenW = GetScreenWidth and GetScreenWidth() or 0
+	local screenH = GetScreenHeight and GetScreenHeight() or 0
+	if not left or not right or not bottom or not top or screenW == 0 or screenH == 0 then
+		return true
+	end
+	return not (right <= 0 or left >= screenW or top <= 0 or bottom >= screenH)
+end
+
+local function HideTurtleWindow()
+	if turtlePoints then return end
+	local keepOriginal = TurtleWindowOnScreen()
+	local saved = {}
+	for i = 1, GuildBankFrame:GetNumPoints() do
+		local point, relativeTo, relativePoint, x, y = GuildBankFrame:GetPoint(i)
+		table.insert(saved, { point, relativeTo, relativePoint, x, y })
+	end
+	turtlePoints = keepOriginal and table.getn(saved) > 0 and saved or nil
 	GuildBankFrame:ClearAllPoints()
-	for _, p in ipairs(turtlePoints) do
-		GuildBankFrame:SetPoint(p[1], p[2], p[3], p[4], p[5])
+	GuildBankFrame:SetPoint(OFFSCREEN_POINT, UIParent, "BOTTOMLEFT", OFFSCREEN_X, OFFSCREEN_Y)
+end
+
+local function RestoreTurtleWindow(show)
+	GuildBankFrame:ClearAllPoints()
+	if turtlePoints then
+		for _, p in ipairs(turtlePoints) do
+			GuildBankFrame:SetPoint(p[1], p[2], p[3], p[4], p[5])
+		end
 	end
 	turtlePoints = nil
+	local point = GuildBankFrame:GetPoint(1)
+	if not point or not TurtleWindowOnScreen() then DefaultTurtleWindow() end
+	if show then
+		GuildBankFrame:SetAlpha(1)
+		GuildBankFrame:Show()
+	end
 end
 
 local function ShowClassic()
 	classicThisVisit = true
-	switchingToClassic = true
+	handoffToClassic = true
 	frame:Hide()
-	switchingToClassic = false
-	RestoreTurtleWindow()
+	RestoreTurtleWindow(true)
 end
 
 local function ShowOwn()
 	classicThisVisit = false
+	handoffToClassic = false
 	-- Turtle's bag click hooks only deposit and withdraw while its bank tab (not a log) is selected
 	if GuildBank.BottomTab ~= 1 then
 		PanelTemplates_SetTab(GuildBankFrame, 1)
@@ -851,7 +881,7 @@ local function CreateWindow()
 		GuildBankshuiSearchBox:ClearFocus()
 		if GuildBank.cursorFrame:IsShown() then GuildBank:ResetAction() end
 		-- closing this window closes the bank, unless it is handing over to Turtle's
-		if not switchingToClassic and GuildBankFrame:IsShown() then
+		if not handoffToClassic and GuildBankFrame:IsShown() then
 			GuildBankFrameCloseButton_OnClick()
 		end
 	end)
@@ -977,8 +1007,9 @@ local function InstallHooks()
 	local onHide = GuildBankFrame_OnHide
 	GuildBankFrame_OnHide = function()
 		if onHide then onHide() end
-		RestoreTurtleWindow()
+		if not handoffToClassic then RestoreTurtleWindow() end
 		classicThisVisit = false
+		handoffToClassic = false
 		if frame:IsShown() then frame:Hide() end
 	end
 end
