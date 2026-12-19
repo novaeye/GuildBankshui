@@ -23,6 +23,12 @@ local MAX_TABS = 5
 local MAX_SLOTS = 98
 local IMG = "Interface\\AddOns\\GuildBankshui\\Images\\"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
+local SOLID_BORDER = "Interface\\BUTTONS\\WHITE8X8"
+local DEFAULT_BORDER = { 0.4, 0.4, 0.4, 0.5 }
+local INNER_GLOW = "Interface\\Buttons\\UI-ActionButton-Border"
+if type(IsAddOnLoaded) == "function" and IsAddOnLoaded("Bagshui") then
+	INNER_GLOW = "Interface\\AddOns\\Bagshui\\Images\\ItemSlot\\Flat-InnerGlow"
+end
 
 local DEFAULTS = {
 	enabled = true,   -- replace Turtle's window
@@ -35,7 +41,7 @@ local DEFAULTS = {
 
 -- Bagshui's default skin and settings.
 local STYLE = {
-	windowBg = { 0.090, 0.085, 0.090, 0.95 },
+	windowBg = { 0.090, 0.085, 0.090, 0.99 },
 	windowBorder = { 0.900, 0.850, 0.900, 0.98 },
 	groupBg = { 0.090, 0.085, 0.090, 0.95 },
 	groupBorder = { 0.900, 0.850, 0.900, 0.5 },
@@ -47,7 +53,7 @@ local STYLE = {
 	footerHeight = 46,
 	minWidth = 400,
 	dimmed = 0.25,
-	layout = { gap = 4, groupGap = 6, groupPadding = 4, labelHeight = 14 },
+	layout = { gap = 2, groupGap = 8, groupPadding = 0, labelHeight = 14 },
 }
 
 local db
@@ -514,25 +520,40 @@ local function CreateItemButton(index, parent)
 	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	b:RegisterForDrag("LeftButton")
 
+	local borderWidth, bagBorder = Skin.BorderMetrics()
+
 	b.background = b:CreateTexture(nil, "BACKGROUND")
 	b.background:SetTexture(IMG .. "EmptySlot")
-	b.background:SetAllPoints(b)
+	b.background:SetPoint("TOPLEFT", b, "TOPLEFT", -1, 1)
+	b.background:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 1, -1)
+	b.background:SetTexCoord(0.13, 0.87, 0.13, 0.87)
 
 	b.icon = b:CreateTexture(nil, "BORDER")
-	b.icon:SetAllPoints(b)
+	b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	b.icon:SetPoint("TOPLEFT", b, "TOPLEFT", 1, -1)
+	b.icon:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -1, 1)
 
 	b.glow = b:CreateTexture(nil, "ARTWORK")
-	b.glow:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
+	b.glow:SetTexture(INNER_GLOW)
 	b.glow:SetBlendMode("ADD")
+	b.glow:SetVertexColor(1, 1, 1, 0)
 
 	b.border = CreateFrame("Frame", nil, b)
-	b.border:SetPoint("TOPLEFT", b, "TOPLEFT", -3, 3)
-	b.border:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 3, -3)
-	b.border:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 16 })
+	b.border:SetFrameLevel(b:GetFrameLevel() + 3)
+	b.border:SetPoint("TOPLEFT", b, "TOPLEFT", -bagBorder, bagBorder)
+	b.border:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", bagBorder, -bagBorder)
+	b.border:SetBackdrop({
+		edgeFile = SOLID_BORDER, edgeSize = borderWidth,
+		insets = { left = 0, right = 0, top = 0, bottom = 0 },
+	})
 
 	b.count = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
 	b.count:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -2, 2)
 	b.count:SetJustifyH("RIGHT")
+	local font, size, flags = Skin.Font(12)
+	b.count:SetFont(font or "Fonts\\FRIZQT__.TTF", size or 12, flags or "OUTLINE")
+	b.count:SetShadowColor(0, 0, 0, 0.75)
+	b.count:SetShadowOffset(1, -1)
 
 	b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
 	b:GetHighlightTexture():SetBlendMode("ADD")
@@ -549,35 +570,36 @@ local function UpdateItemButton(b, entry, size)
 	b.entry = entry
 	b:SetWidth(size)
 	b:SetHeight(size)
-	b.glow:SetWidth(size * 1.75)
-	b.glow:SetHeight(size * 1.75)
+	local _, bagBorder = Skin.BorderMetrics()
+	local glowAnchor = 14 + bagBorder + 4
 	b.glow:ClearAllPoints()
-	b.glow:SetPoint("CENTER", b, "CENTER", 0, 0)
+	b.glow:SetPoint("TOPLEFT", b, "TOPLEFT", -glowAnchor, glowAnchor)
+	b.glow:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", glowAnchor, -glowAnchor)
 
+	b.border:Show()
 	if entry.empty then
 		b.icon:Hide()
-		b.glow:Hide()
-		b.border:Hide()
+		b.glow:SetVertexColor(1, 1, 1, 0)
+		b.border:SetBackdropBorderColor(DEFAULT_BORDER[1], DEFAULT_BORDER[2], DEFAULT_BORDER[3], DEFAULT_BORDER[4])
 		b.count:SetText(entry.count)
 	else
 		b.icon:SetTexture(entry.texture)
 		b.icon:Show()
 		b.count:SetText(entry.count > 1 and entry.count or "")
-		-- quality border and glow from uncommon up, like Bagshui
-		local color = entry.quality and entry.quality >= 2 and ITEM_QUALITY_COLORS[entry.quality]
-		if color then
+		local color = ITEM_QUALITY_COLORS[entry.quality or 1]
+		if entry.quality and entry.quality >= 2 and color then
 			b.border:SetBackdropBorderColor(color.r, color.g, color.b, 1)
-			b.border:Show()
 			b.glow:SetVertexColor(color.r, color.g, color.b, 0.4)
-			b.glow:Show()
 		else
-			b.border:Hide()
-			b.glow:Hide()
+			b.border:SetBackdropBorderColor(DEFAULT_BORDER[1], DEFAULT_BORDER[2], DEFAULT_BORDER[3], DEFAULT_BORDER[4])
+			b.glow:SetVertexColor(1, 1, 1, 0)
 		end
 		local locked = Locked(entry.tab)
 		SetDesaturation(b.icon, locked and 1 or 0)
-		if entry.unusable and not locked then
-			b.icon:SetVertexColor(1, 0.1, 0.1)
+		if locked then
+			b.icon:SetVertexColor(0.5, 0.5, 0.5)
+		elseif entry.unusable then
+			b.icon:SetVertexColor(1, 0, 0)
 		else
 			b.icon:SetVertexColor(1, 1, 1)
 		end
@@ -959,7 +981,7 @@ local function CreateWindow()
 	frame:SetWidth(STYLE.minWidth)
 	frame:SetHeight(200)
 	SetBackdrop(frame, STYLE.windowBg, STYLE.windowBorder)
-	Skin.Frame(frame, 0.9)
+	Skin.Frame(frame)
 	PlaceWindow()
 	table.insert(UISpecialFrames, "GuildBankshuiFrame")
 
@@ -1181,7 +1203,7 @@ end
 
 local function ApplySkin()
 	if not frame or not db or not Skin.Enabled(db.skin) then return end
-	Skin.Frame(frame, 0.9)
+	Skin.Frame(frame)
 	Skin.EditBox(frame.search)
 	Skin.MessageFrame(frame.log)
 	for _, b in ipairs(tabButtons) do Skin.Frame(b) end

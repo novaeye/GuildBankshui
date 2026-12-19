@@ -58,7 +58,7 @@ end
 
 check(M.ButtonFor("Lionheart Helm").icon._vertex[2] < 0.5, "unusable item is tinted red")
 check(M.ButtonFor("Robe of the Archmage").border:IsShown(), "epic item has a quality border")
-check(not M.ButtonFor("Runecloth").border:IsShown(), "common item has no border")
+check(M.ButtonFor("Runecloth").border:IsShown(), "common item keeps a subtle border")
 
 -- search
 GuildBankshui.SetQuery("essence")

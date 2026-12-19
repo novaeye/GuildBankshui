@@ -2,6 +2,14 @@
 
 All notable changes to this addon are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.4] - 2026-12-19
+
+### Changed
+- Item slots now follow Bagshui's pfUI-style rendering: inset icon and background texcoords, 1px solid borders, subtle default borders on common/empty slots, flat quality glow, outlined count text and denser spacing.
+- Main window background is opaque like Bagshui's.
+
+[1.1.4]: https://github.com/novaeye/GuildBankshui/releases/tag/v1.1.4
+
 ## [1.1.3] - 2026-12-19
 
 ### Fixed

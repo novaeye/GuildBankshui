@@ -23,6 +23,15 @@ function Skin.Enabled(requestedMode)
 	return api() ~= nil
 end
 
+function Skin.BorderMetrics()
+	local a = api()
+	if a and a.GetBorderSize then
+		local _, bagBorder = a.GetBorderSize("bags")
+		return pfUI.pixel or 1, bagBorder or 1
+	end
+	return 1, 0
+end
+
 function Skin.Font(size)
 	local a = api()
 	local c = config()

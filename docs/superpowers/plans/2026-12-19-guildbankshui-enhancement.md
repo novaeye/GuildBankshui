@@ -883,3 +883,4 @@ GuildBankshui.lua
 - `Skin.CloseButton` 使用 `pfUI.api.SkinCloseButton` 处理关闭按钮；`ShowClassic` 改用持续的 `handoffToClassic` 标记并显式 `GuildBankFrame:Show()`。
 - 1.1.2：用户反馈原始窗口仍不显示，根因是 `turtlePoints` 丢失时 `RestoreTurtleWindow()` 静默 no-op，窗口仍在屏幕外；现增加默认 `CENTER` 锚点兜底，并只在交接时显示窗口。pfUI 皮肤不再覆盖物品格和分组框，避免亮色边框与 Bagshui 风格不符。
 - 1.1.3：用户 dump 显示实际离屏锚点为 `TOPLEFT/-2770/-2768`，不是插件自己的 `-2000/-2000` 哨兵；离屏判断改为检查真实屏幕边界，覆盖任意越界位置。
+- 1.1.4：按用户截图对照 Bagshui 源码，物品格改用其 pfUI 皮肤参数：图标/背景 texcoord 内缩、WHITE8X8 1px 边框、普通/空格默认灰边、Flat-InnerGlow、描边计数文字、更紧凑间距和不透明窗口背景。
