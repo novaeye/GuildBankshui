@@ -33,10 +33,14 @@ Bagshui = {
 	},
 }
 MOCK_PFUI = true
-pfUI = { api = {
-	SkinButton = function(button) button._pfuiButton = true end,
-	SkinCloseButton = function(button, parent, x, y) button._pfuiClose = { parent, x, y } end,
-} }
+pfUI = {
+	api = {
+		SkinButton = function(button) button._pfuiButton = true end,
+		SkinCloseButton = function(button, parent, x, y) button._pfuiClose = { parent, x, y } end,
+	},
+	env = { C = { disabled = {} } },
+	RegisterSkin = function(name, version, callback) pfUI._registered = name callback() end,
+}
 dofile("tools/setup.lua")
 local M = MockWoW
 
@@ -229,11 +233,11 @@ for _, child in ipairs(GuildBankshuiFrame._children) do
 	if child._pfuiClose then pfuiCloseCount = pfuiCloseCount + 1 end
 end
 check(pfuiCloseCount == 1, "close button uses pfUI skin")
+check(pfUI._registered == "GuildBankshui", "skin registers through pfUI.RegisterSkin")
 pfUI = nil
 MOCK_PFUI = false
-local plainButton = CreateFrame("Button")
-GuildBankshuiPfuiSkin.Button(plainButton)
-check(plainButton._pfuiButton == nil, "pfUI skin is a no-op without pfUI")
+GuildBankshuiPfuiSkin.Apply()
+check(deposit._pfuiButton == true, "applying without pfUI leaves existing buttons untouched")
 
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
 if failed > 0 then os.exit(1) end
