@@ -5,6 +5,7 @@ dofile("tools/mockwow.lua")
 dofile("tools/fakebank.lua")
 dofile("Layout.lua")
 dofile("Locale.lua")
+dofile("BagshuiSkin.lua")
 dofile("Categories.lua")
 dofile("GuildBankshui.lua")
 

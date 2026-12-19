@@ -204,6 +204,10 @@ function Region:GetTextColor() local c = self._textColor or { 1, 1, 1, 1 } retur
 function Region:SetJustifyH(j) self._justifyH = j end
 function Region:GetTextWidth() return textWidth(self) end
 function Region:SetFontObject(o) self._fontSize = 10 end
+function Region:SetFont(font, size, flags)
+	self._font = { font, size, flags }
+	self._fontSize = size
+end
 function Region:ClearFocus() if self._focus then self._focus = false self:Fire("OnEditFocusLost") end end
 function Region:SetFocus() self._focus = true self:Fire("OnEditFocusGained") end
 
@@ -290,7 +294,6 @@ function GetGuildInfo() return "OwO" end
 function SetDesaturation(t, d) t:SetDesaturated(d == 1) end
 function MoneyFrame_Update(name, money) getglobal(name)._money = money end
 function StaticPopup_Show(which) table.insert(M.sent, "popup:" .. which) end
-MOCK_BAGSHUI = false
 function IsAddOnLoaded(name) return name == "Bagshui" and MOCK_BAGSHUI == true end
 function OpenStackSplitFrame(max, owner) M.splitOwner = owner end
 function DressUpItemLink() end

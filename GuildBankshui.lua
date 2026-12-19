@@ -17,6 +17,7 @@ local Layout = GuildBankshuiLayout
 local Categories = GuildBankshuiCategories
 local Locale = GuildBankshuiLocale
 local L = Locale.L
+local SKIN = GuildBankshuiBagshuiSkin.Values()
 
 local MAX_TABS = 5
 local MAX_SLOTS = 98
@@ -419,25 +420,39 @@ local function CreateItemButton(index, parent)
 	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	b:RegisterForDrag("LeftButton")
 
+	local iconAnchor = SKIN.iconAnchor
+	local backgroundTex = SKIN.backgroundTexCoord
+	local iconTex = SKIN.iconTexCoord
+	local a = SKIN.borderAnchor
+
 	b.background = b:CreateTexture(nil, "BACKGROUND")
 	b.background:SetTexture(IMG .. "EmptySlot")
-	b.background:SetAllPoints(b)
+	b.background:SetTexCoord(backgroundTex[1], backgroundTex[2], backgroundTex[3], backgroundTex[4])
+	b.background:SetPoint("TOPLEFT", b, "TOPLEFT", -a, a)
+	b.background:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", a, -a)
 
 	b.icon = b:CreateTexture(nil, "BORDER")
-	b.icon:SetAllPoints(b)
+	b.icon:SetTexCoord(iconTex[1], iconTex[2], iconTex[3], iconTex[4])
+	b.icon:SetPoint("TOPLEFT", b, "TOPLEFT", iconAnchor, -iconAnchor)
+	b.icon:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -iconAnchor, iconAnchor)
 
 	b.glow = b:CreateTexture(nil, "ARTWORK")
-	b.glow:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
+	b.glow:SetTexture(SKIN.glowTexture)
 	b.glow:SetBlendMode("ADD")
 
 	b.border = CreateFrame("Frame", nil, b)
-	b.border:SetPoint("TOPLEFT", b, "TOPLEFT", -3, 3)
-	b.border:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 3, -3)
-	b.border:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 16 })
+	b.border:SetFrameLevel(b:GetFrameLevel() + 3)
+	b.border:SetPoint("TOPLEFT", b, "TOPLEFT", -a, a)
+	b.border:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", a, -a)
+	b.border:SetBackdrop({
+		edgeFile = SKIN.borderTexture, edgeSize = SKIN.edgeSize,
+		insets = { left = SKIN.inset, right = SKIN.inset, top = SKIN.inset, bottom = SKIN.inset },
+	})
 
 	b.count = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
-	b.count:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -2, 2)
+	b.count:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -SKIN.decorationAnchor, SKIN.decorationAnchor)
 	b.count:SetJustifyH("RIGHT")
+	if SKIN.font then b.count:SetFont(SKIN.font, SKIN.fontSize or 12, SKIN.fontStyle) end
 
 	b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
 	b:GetHighlightTexture():SetBlendMode("ADD")
@@ -454,30 +469,33 @@ local function UpdateItemButton(b, entry, size)
 	b.entry = entry
 	b:SetWidth(size)
 	b:SetHeight(size)
-	b.glow:SetWidth(size * 1.75)
-	b.glow:SetHeight(size * 1.75)
+	local glowAnchor = SKIN.glowAnchor
 	b.glow:ClearAllPoints()
-	b.glow:SetPoint("CENTER", b, "CENTER", 0, 0)
+	b.glow:SetPoint("TOPLEFT", b, "TOPLEFT", -glowAnchor, glowAnchor)
+	b.glow:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", glowAnchor, -glowAnchor)
+	b.glow:Show()
 
+	local defaultColor = SKIN.borderDefaultColor
 	if entry.empty then
 		b.icon:Hide()
-		b.glow:Hide()
-		b.border:Hide()
+		b.glow:SetVertexColor(1, 1, 1, 0)
+		b.border:SetBackdropBorderColor(defaultColor.r, defaultColor.g, defaultColor.b, defaultColor.a)
+		if SKIN.borderAlwaysShow then b.border:Show() else b.border:Hide() end
 		b.count:SetText(entry.count)
 	else
 		b.icon:SetTexture(entry.texture)
 		b.icon:Show()
 		b.count:SetText(entry.count > 1 and entry.count or "")
-		-- quality border and glow from uncommon up, like Bagshui
-		local color = entry.quality and entry.quality >= 2 and ITEM_QUALITY_COLORS[entry.quality]
-		if color then
-			b.border:SetBackdropBorderColor(color.r, color.g, color.b, 1)
+		local quality = entry.quality or 1
+		local color = ITEM_QUALITY_COLORS[quality]
+		if quality >= 2 and color then
+			b.border:SetBackdropBorderColor(color.r, color.g, color.b, SKIN.borderOpacity)
+			b.glow:SetVertexColor(color.r, color.g, color.b, SKIN.glowOpacity)
 			b.border:Show()
-			b.glow:SetVertexColor(color.r, color.g, color.b, 0.4)
-			b.glow:Show()
 		else
-			b.border:Hide()
-			b.glow:Hide()
+			b.border:SetBackdropBorderColor(defaultColor.r, defaultColor.g, defaultColor.b, defaultColor.a)
+			b.glow:SetVertexColor(1, 1, 1, 0)
+			if SKIN.borderAlwaysShow then b.border:Show() else b.border:Hide() end
 		end
 		local locked = Locked(entry.tab)
 		SetDesaturation(b.icon, locked and 1 or 0)
@@ -487,7 +505,7 @@ local function UpdateItemButton(b, entry, size)
 			b.icon:SetVertexColor(1, 1, 1)
 		end
 	end
-	b:SetAlpha(Matches(entry) and 1 or STYLE.dimmed)
+	b:SetAlpha(Matches(entry) and 1 or SKIN.dimmedOpacity)
 	b:Show()
 end
 

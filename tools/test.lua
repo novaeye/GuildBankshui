@@ -7,7 +7,8 @@ Bagshui = {
 		Bags = {},
 		Util = {
 			GetFullTexturePath = function(path)
-				if string.find(path, "\\", 1, true) then return path end
+				local _, count = string.gsub(path, "\\", "")
+				if count > 1 then return path end
 				return "Interface\\AddOns\\Bagshui\\Images\\" .. path
 			end,
 		},
@@ -90,7 +91,7 @@ end
 
 check(M.ButtonFor("Lionheart Helm").icon._vertex[2] < 0.5, "unusable item is tinted red")
 check(M.ButtonFor("Robe of the Archmage").border:IsShown(), "epic item has a quality border")
-check(not M.ButtonFor("Runecloth").border:IsShown(), "common item has no border")
+check(M.ButtonFor("Runecloth").border:IsShown(), "common item keeps Bagshui's subtle border")
 
 -- search
 GuildBankshui.SetQuery("essence")
@@ -179,13 +180,15 @@ local zh = GuildBankshuiLocale.Normalize({
 check(GuildBankshuiCategories.Classify(zh) == "PotionsHealth", "zhCN health potion normalizes to PotionsHealth")
 check(GuildBankshuiLocale.Group("Trade Goods") == "商品", "group name is translated")
 
+GuildBankshui.SetView("all")
+M.Tick()
 local bsSkin = GuildBankshuiBagshuiSkin.Values()
 check(bsSkin.borderTexture == "Interface\\BUTTONS\\WHITE8X8", "reads Bagshui runtime border texture")
 check(bsSkin.glowTexture == "Interface\\AddOns\\Bagshui\\Images\\ItemSlot\\Flat-InnerGlow", "resolves Bagshui relative texture path")
 local skinnedButton = M.ButtonFor("Arcanite Bar")
 check(skinnedButton.icon._texCoord[1] == 0.08, "item icon uses Bagshui runtime texcoord")
 check(skinnedButton.border._backdrop.edgeSize == 1, "item border uses Bagshui runtime edge size")
-check(skinnedButton.border:IsShown(), "common item keeps Bagshui's subtle border")
+check(M.ButtonFor("Runecloth").border:IsShown(), "borderAlwaysShow applies to common items")
 check(skinnedButton.glow._texture == "Interface\\AddOns\\Bagshui\\Images\\ItemSlot\\Flat-InnerGlow", "item glow uses Bagshui runtime texture")
 check(skinnedButton.count._font[1] == "Fonts\\Test.TTF", "count uses Bagshui runtime font")
 Bagshui = nil
