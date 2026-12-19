@@ -249,5 +249,10 @@ check(pfuiItemButtons == 0, "item slots keep Bagshui-style borders under pfUI")
 pfUI = nil
 MOCK_PFUI = false
 
+GuildBankFrame:ClearAllPoints()
+GuildBankFrame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -2770, -2768)
+GuildBankshui.ShowClassic()
+check(GuildBankFrame:GetPoint(1) == "CENTER", "handoff restores center when the saved position is off screen")
+
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
 if failed > 0 then os.exit(1) end

@@ -133,7 +133,11 @@ function Region:Rect()
 	return L, B, R, T
 end
 function Region:GetLeft() local l = self:Rect() return l end
+function Region:GetRight() local _, _, r = self:Rect() return r end
 function Region:GetTop() local _, _, _, t = self:Rect() return t end
+function Region:GetBottom() local _, b = self:Rect() return b end
+function GetScreenWidth() return SCREEN_W end
+function GetScreenHeight() return SCREEN_H end
 
 -- scripts
 function Region:SetScript(event, fn) self._scripts[event] = fn end
