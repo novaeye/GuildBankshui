@@ -151,7 +151,7 @@ function Categories.Build(entries, emptySlots)
 	for _, layoutRow in ipairs(Categories.rows) do
 		local row = {}
 		for _, def in ipairs(layoutRow) do
-			local group = { name = def.name, entries = {} }
+			local group = { name = GuildBankshuiLocale.Group(def.name), entries = {} }
 			for _, id in ipairs(def.categories) do
 				if id == "EmptySlot" then
 					if emptySlots and emptySlots > 0 then

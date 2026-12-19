@@ -23,13 +23,13 @@ local empty = buttons[table.getn(buttons)]
 for _, b in ipairs(buttons) do if b.entry.empty then empty = b end end
 check(empty.entry.empty and empty.entry.count == 98 - table.getn(M.contents[1]), "empty stack counts the free slots")
 
-check(M.GroupOf(M.ButtonFor("Arcanite Bar")) == "Trade Goods", "Arcanite Bar is in Trade Goods")
-check(M.GroupOf(M.ButtonFor("Gold Dust")) == "Junk", "gray item is in Junk")
-check(M.GroupOf(empty) == "Empty", "empty stack is in Empty")
+check(M.GroupOf(M.ButtonFor("Arcanite Bar")) == "商品", "Arcanite Bar is in 商品")
+check(M.GroupOf(M.ButtonFor("Gold Dust")) == "垃圾", "gray item is in 垃圾")
+check(M.GroupOf(empty) == "空槽", "empty stack is in 空槽")
 
 -- sort: quality first (Nexus Crystal is epic), then name
 local tradeGoods = {}
-for _, b in ipairs(buttons) do if M.GroupOf(b) == "Trade Goods" then table.insert(tradeGoods, b.entry.name) end end
+for _, b in ipairs(buttons) do if M.GroupOf(b) == "商品" then table.insert(tradeGoods, b.entry.name) end end
 check(tradeGoods[1] == "Nexus Crystal", "best quality sorts first (got " .. tostring(tradeGoods[1]) .. ")")
 
 -- all tabs
@@ -40,15 +40,15 @@ for _, list in ipairs(M.contents) do expected = expected + table.getn(list) end
 check(table.getn(M.Buttons()) == expected + 1, "all-tabs view shows every item")
 
 local groups = {
-	["Major Healing Potion"] = "Health", ["Heavy Runecloth Bandage"] = "Health", ["Major Mana Potion"] = "Mana",
-	["Smoked Desert Dumplings"] = "Buffs", ["Nightfin Soup"] = "Buffs", ["Morning Glory Dew"] = "Drink",
-	["Juju Power"] = "Buffs", ["Brilliant Wizard Oil"] = "Buffs", ["Dense Sharpening Stone"] = "Buffs",
-	["Flask of the Titans"] = "Buffs", ["Scroll of Stamina IV"] = "Buffs",
-	["Demonic Rune"] = "Potions/Runes", ["Free Action Potion"] = "Potions/Runes",
-	["Dense Dynamite"] = "Explosives", ["Ogre Tannin Basket"] = "Openable", ["Mooncloth Bag"] = "Bags",
-	["Robe of the Archmage"] = "Bind on Equip", ["Hand of Justice"] = "Gear",
-	["Lunar Wristguards of the Owl"] = "Bind on Equip",
-	["Pattern: Mooncloth Robe"] = "Recipes", ["The Eye of Shadow"] = "Quest Items",
+	["Major Healing Potion"] = "生命值", ["Heavy Runecloth Bandage"] = "生命值", ["Major Mana Potion"] = "法力值",
+	["Smoked Desert Dumplings"] = "增益", ["Nightfin Soup"] = "增益", ["Morning Glory Dew"] = "饮料",
+	["Juju Power"] = "增益", ["Brilliant Wizard Oil"] = "增益", ["Dense Sharpening Stone"] = "增益",
+	["Flask of the Titans"] = "增益", ["Scroll of Stamina IV"] = "增益",
+	["Demonic Rune"] = "药水/符文", ["Free Action Potion"] = "药水/符文",
+	["Dense Dynamite"] = "爆炸物", ["Ogre Tannin Basket"] = "可打开", ["Mooncloth Bag"] = "背包",
+	["Robe of the Archmage"] = "装备后绑定", ["Hand of Justice"] = "装备",
+	["Lunar Wristguards of the Owl"] = "装备后绑定",
+	["Pattern: Mooncloth Robe"] = "配方", ["The Eye of Shadow"] = "任务物品",
 }
 for name, group in pairs(groups) do
 	local b = M.ButtonFor(name)
@@ -138,6 +138,13 @@ check(rx == 0, "Turtle's window position is restored on close")
 -- reopening
 M.Open()
 check(GuildBankshuiFrame:IsShown(), "reopens on the next visit")
+
+local zh = GuildBankshuiLocale.Normalize({
+	name = "强效治疗药水", type = "消耗品", subType = "消耗品",
+	tooltip = "使用: 恢复1050到1750点生命值。",
+})
+check(GuildBankshuiCategories.Classify(zh) == "PotionsHealth", "zhCN health potion normalizes to PotionsHealth")
+check(GuildBankshuiLocale.Group("Trade Goods") == "商品", "group name is translated")
 
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
 if failed > 0 then os.exit(1) end

@@ -9,5 +9,6 @@
 ## SavedVariables: GuildBankshuiDB
 
 Layout.lua
+Locale.lua
 Categories.lua
 GuildBankshui.lua
