@@ -17,7 +17,8 @@ local Layout = GuildBankshuiLayout
 local Categories = GuildBankshuiCategories
 local Locale = GuildBankshuiLocale
 local L = Locale.L
-local SKIN = GuildBankshuiBagshuiSkin.Values()
+local BSkin = GuildBankshuiBagshuiSkin
+local SKIN = BSkin.Values()
 
 local MAX_TABS = 5
 local MAX_SLOTS = 98
@@ -704,7 +705,9 @@ local function Refresh()
 
 	local SL = STYLE.layout
 	local p = {
-		slot = db.itemSize, gap = SL.gap, rowGap = SL.rowGap, groupGap = SL.groupGap,
+		slot = db.itemSize,
+		gap = BSkin.VisualGap(SL.gap), rowGap = BSkin.VisualGap(SL.rowGap),
+		groupGap = SL.groupGap,
 		groupPadding = SL.groupPadding, labelHeight = SL.labelHeight,
 	}
 	local chromeHeight = 2 * STYLE.padding + STYLE.headerHeight + STYLE.footerHeight + 8

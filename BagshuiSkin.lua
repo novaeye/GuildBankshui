@@ -63,3 +63,8 @@ function Skin.Values()
 		dimmedOpacity = skin.itemSlotTextureDimmedOpacity or fallback.dimmedOpacity,
 	}
 end
+
+-- Borders/backgrounds extend `borderAnchor` pixels beyond each side of a slot.
+function Skin.VisualGap(visualGap)
+	return visualGap + 2 * Skin.Values().borderAnchor
+end
