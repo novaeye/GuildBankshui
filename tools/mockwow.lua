@@ -239,6 +239,11 @@ function Region:ClearLines()
 	self._lines = {}
 end
 function Region:AddLine(text) self._lines = self._lines or {} table.insert(self._lines, { text, 1, 1, 1 }) end
+function Region:AddMessage(text)
+	self._messages = self._messages or {}
+	table.insert(self._messages, text)
+end
+function Region:Clear() self._messages = {} end
 
 local templates = {
 	SmallMoneyFrameTemplate = function(f)
@@ -292,6 +297,7 @@ function SetDesaturation(t, d) t:SetDesaturated(d == 1) end
 function MoneyFrame_Update(name, money) getglobal(name)._money = money end
 function StaticPopup_Show(which) table.insert(M.sent, "popup:" .. which) end
 function IsAddOnLoaded() return false end
+function ReloadUI() end
 function OpenStackSplitFrame(max, owner) M.splitOwner = owner end
 function DressUpItemLink() end
 function PanelTemplates_SetTab() end

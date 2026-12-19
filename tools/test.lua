@@ -154,5 +154,31 @@ check(GuildBankshuiLocale.Group("Trade Goods") == "商品", "group name is trans
 check(not GuildBankshuiSkin.Enabled("auto"), "no pfUI means no skin in offline tests")
 check(not GuildBankshuiSkin.Enabled("bagshui"), "bagshui mode disables pfUI skin")
 
+GuildBank.log[1] = {
+	{ stamp = 1766127600, player = "Nova", action = 1, item = 12360, name = "Arcanite Bar", quality = 2, count = 3, randomProperty = 0, enchant = 0 },
+	{ stamp = 1766127601, player = "Alice", action = 0, item = 13446, name = "Major Healing Potion", quality = 1, count = 5, randomProperty = 0, enchant = 0 },
+}
+GuildBank.moneyLog = {
+	{ stamp = 1766127602, player = "Nova", action = 5, money = 1234567 },
+	{ stamp = 1766127603, player = "Bob", action = 4, money = 100 },
+}
+GuildBankshui.SetPane("itemLog")
+M.Tick()
+local itemLogLines = table.concat(GuildBankshuiLogFrame._messages or {}, "\n")
+check(GuildBankshuiFrame.logTitle._text == "物品日志", "item log shows its Chinese title")
+check(string.find(itemLogLines, "存入", 1, true) ~= nil and string.find(itemLogLines, "取出", 1, true) ~= nil, "item log shows Chinese actions")
+check(string.find(itemLogLines, "x3", 1, true) ~= nil, "item log shows stack count")
+GuildBankshui.SetPane("moneyLog")
+M.Tick()
+local moneyLogLines = table.concat(GuildBankshuiLogFrame._messages or {}, "\n")
+check(string.find(moneyLogLines, "123金", 1, true) ~= nil, "money log shows gold")
+check(string.find(moneyLogLines, "45银", 1, true) ~= nil and string.find(moneyLogLines, "67铜", 1, true) ~= nil, "money log shows silver and copper")
+check(string.find(moneyLogLines, "存入金币", 1, true) ~= nil, "money log shows Chinese action")
+GuildBankshui.SetPane("items")
+M.Tick()
+GuildBank:AppendMoneyLog("1766127604;Nova;5;99")
+M.Tick()
+check(string.find(table.concat(GuildBankshui.LogLines("money"), "\n"), "99", 1, true) ~= nil, "appended money log is refreshed")
+
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
 if failed > 0 then os.exit(1) end

@@ -9,12 +9,15 @@
 -- Plain Lua 5.0 and the stock 1.12 API.
 
 if not (GuildBank and GuildBankFrame and GuildBank.Send) then
-	DEFAULT_CHAT_FRAME:AddMessage("|cffdb4e97GuildBankshui|r: Turtle WoW's guild bank was not found, nothing to do.")
+	DEFAULT_CHAT_FRAME:AddMessage("|cffdb4e97GuildBankshui|r: " .. GuildBankshuiLocale.L.NotFound)
 	return
 end
 
 local Layout = GuildBankshuiLayout
 local Categories = GuildBankshuiCategories
+local Locale = GuildBankshuiLocale
+local Skin = GuildBankshuiSkin
+local L = Locale.L
 
 local MAX_TABS = 5
 local MAX_SLOTS = 98
@@ -26,6 +29,8 @@ local DEFAULTS = {
 	columns = 14,     -- item slots per line (the bank tab is 14 wide)
 	itemSize = 35,    -- Bagshui's default slot size
 	view = "tab",     -- "tab" (current tab) or "all" (every tab at once)
+	pane = "items",   -- "items", "itemLog" or "moneyLog"
+	skin = "auto",    -- "auto" (follow pfUI) or "bagshui"
 }
 
 -- Bagshui's default skin and settings.
@@ -56,9 +61,10 @@ local switchingToClassic = false
 local turtlePoints
 local lastPickup
 local lastLayoutKey
+local logDirty = true
 
 local function Print(msg)
-	DEFAULT_CHAT_FRAME:AddMessage("|cffdb4e97GuildBankshui|r: " .. msg)
+	DEFAULT_CHAT_FRAME:AddMessage("|cffdb4e97GuildBankshui|r：" .. msg)
 end
 
 local function MarkDirty()
@@ -129,7 +135,7 @@ local function BuildEntry(tab, slot, item)
 	entry.tooltip = info.tooltip
 	entry.unusable = info.unusable
 	if not info.category then
-		info.category = Categories.Classify(entry)
+		info.category = Categories.Classify(Locale.Normalize(entry))
 	end
 	entry.category = info.category
 	return entry
@@ -141,7 +147,7 @@ end
 
 local function TabName(tab)
 	local info = GuildBank.tabs and GuildBank.tabs.info and GuildBank.tabs.info[tab]
-	return info and info.name or ("Tab " .. tab)
+	return info and info.name or string.format(L.Tab, tab)
 end
 
 local function TabsInView()
@@ -191,6 +197,91 @@ local function TotalCount(entry)
 end
 
 ---------------------------------------------------------------------------------------------------
+-- guild bank logs (GuildBank.log / GuildBank.moneyLog, loaded by Turtle on bank open)
+---------------------------------------------------------------------------------------------------
+
+local function MoneyString(copper)
+	copper = tonumber(copper) or 0
+	local gold = math.floor(copper / 10000)
+	local silver = math.floor(math.mod(copper, 10000) / 100)
+	local bronze = math.mod(copper, 100)
+	local text = ""
+	if gold > 0 then text = text .. gold .. "|cffd7b845" .. L.Gold .. "|r" end
+	if silver > 0 then text = text .. " " .. silver .. "|cff979697" .. L.Silver .. "|r" end
+	if bronze > 0 then text = text .. " " .. bronze .. "|cffa05a39" .. L.Copper .. "|r" end
+	if text == "" then text = "0" .. L.Copper end
+	return text
+end
+
+local function ItemLogLine(line)
+	local quality = line.quality or 1
+	local color = ITEM_QUALITY_COLORS[quality] or ITEM_QUALITY_COLORS[1]
+	local name = line.name or L.Unknown
+	local count = (line.count or 1) > 1 and (" x" .. line.count) or ""
+	local link = "|Hitem:" .. tostring(line.item) .. ":" .. (line.enchant or 0) .. ":" ..
+		(line.randomProperty or 0) .. ":0:0:0:0:0:0|h" .. color.hex .. "[" .. name .. "]|h|r" .. count
+	return date("%Y-%m-%d %H:%M", line.stamp) .. "  " .. (line.player or "?") .. "  " ..
+		(L.Action[line.action] or "?") .. "  " .. link
+end
+
+local function MoneyLogLine(line)
+	return date("%Y-%m-%d %H:%M", line.stamp) .. "  " .. (line.player or "?") .. "  " ..
+		(L.Action[line.action] or "?") .. "  " .. MoneyString(line.money)
+end
+
+local function SortedLog(tbl)
+	local out = {}
+	for _, line in ipairs(tbl or {}) do table.insert(out, line) end
+	table.sort(out, function(a, b) return (a.stamp or 0) > (b.stamp or 0) end)
+	return out
+end
+
+local function LogLines(kind)
+	local lines = {}
+	if kind == "money" then
+		for _, line in ipairs(SortedLog(GuildBank.moneyLog)) do table.insert(lines, MoneyLogLine(line)) end
+	elseif db.view == "all" then
+		local all = {}
+		for tab = 1, NumTabs() do
+			for _, line in ipairs(SortedLog(GuildBank.log and GuildBank.log[tab])) do table.insert(all, line) end
+		end
+		for _, line in ipairs(SortedLog(all)) do table.insert(lines, ItemLogLine(line)) end
+	else
+		local tab = GuildBank.currentTab or 1
+		for _, line in ipairs(SortedLog(GuildBank.log and GuildBank.log[tab])) do table.insert(lines, ItemLogLine(line)) end
+	end
+	return lines
+end
+
+local function RefreshLog()
+	logDirty = false
+	if not frame or not frame:IsShown() or db.pane == "items" then return end
+	frame.log:Clear()
+	if not GuildBank.ready then
+		frame.log:AddMessage(L.LogLoading)
+		return
+	end
+	local isMoney = db.pane == "moneyLog"
+	frame.logTitle:Show()
+	frame.logTitle:SetText(isMoney and L.MoneyLog or
+		(db.view == "all" and L.ItemLog .. " - " .. L.AllTabs or L.ItemLog .. " - " .. TabName(GuildBank.currentTab or 1)))
+	local lines = LogLines(isMoney and "money" or "item")
+	if table.getn(lines) == 0 then
+		frame.log:AddMessage(L.NoLog)
+	else
+		for _, line in ipairs(lines) do frame.log:AddMessage(line) end
+	end
+	Skin.MessageFrame(frame.log)
+end
+
+local function ResizeForPane()
+	if db.pane == "items" then return end
+	frame:SetWidth(math.max(620, STYLE.minWidth))
+	frame:SetHeight(430)
+	frame:SetScale(1)
+end
+
+---------------------------------------------------------------------------------------------------
 -- actions: the same server messages Turtle's slots send
 ---------------------------------------------------------------------------------------------------
 
@@ -233,7 +324,7 @@ end
 
 local function Withdraw(entry, count)
 	if Locked(entry.tab) then
-		Error("You can't withdraw from " .. TabName(entry.tab) .. ".")
+		Error(string.format(L.CannotWithdraw, TabName(entry.tab)))
 		return
 	end
 	GuildBank:Send("WithdrawItem:" .. entry.tab .. ":" .. entry.slot .. ":0:0:" .. (count or entry.count))
@@ -242,7 +333,7 @@ end
 -- Put a bank item on Turtle's cursor; a click on a bag slot then withdraws it there.
 local function PickUp(entry, count, from)
 	if Locked(entry.tab) then
-		Error("You can't withdraw from " .. TabName(entry.tab) .. ".")
+		Error(string.format(L.CannotWithdraw, TabName(entry.tab)))
 		return
 	end
 	GuildBankFrameCursorItemFrameTexture:SetTexture(entry.texture)
@@ -326,24 +417,24 @@ local function ItemButton_OnEnter()
 	local entry = this.entry
 	if not entry then return end
 	if entry.empty then
-		ShowTooltip(this, "Empty slots: " .. entry.count, {
-			"Drop an item here to deposit it into " .. TabName(GuildBank.currentTab or 1) .. ".",
+		ShowTooltip(this, string.format(L.EmptySlots, entry.count), {
+			string.format(L.EmptySlotsTip, TabName(GuildBank.currentTab or 1)),
 		})
 		return
 	end
 	GameTooltip:SetOwner(this, "ANCHOR_RIGHT")
 	if entry.uncached then
-		GameTooltip:SetText("Loading item " .. entry.item.itemID .. "...", 1, 1, 1)
+		GameTooltip:SetText(string.format(L.LoadingItem, entry.item.itemID), 1, 1, 1)
 	else
 		GameTooltip:SetHyperlink(entry.link)
 	end
 	local total = TotalCount(entry)
 	if total > 1 then
-		GameTooltip:AddLine(total .. " " .. (GUILD_BANK_QUANTITY or "in the guild bank"), 1, 1, 1, 1)
+		GameTooltip:AddLine(string.format(L.InBank, total), 1, 1, 1, 1)
 	end
 	GameTooltip:AddLine(TabName(entry.tab), 0.6, 0.6, 0.6)
 	if Locked(entry.tab) then
-		GameTooltip:AddLine("You can't withdraw from this tab.", 1, 0.2, 0.2)
+		GameTooltip:AddLine(L.CannotWithdrawTip, 1, 0.2, 0.2)
 	end
 	GameTooltip:Show()
 end
@@ -499,6 +590,7 @@ local function GetGroupFrame(index, parent)
 		g.label:SetJustifyH("LEFT")
 		g.label:SetHeight(12)
 		g.label:SetTextColor(STYLE.label[1], STYLE.label[2], STYLE.label[3], STYLE.label[4])
+		Skin.Frame(g)
 		groupFrames[index] = g
 	end
 	return g
@@ -556,6 +648,7 @@ local function SetView(view)
 end
 
 local function TabButton_OnClick()
+	if db.pane == "moneyLog" then return end
 	local id = this:GetID()
 	if id == 0 then
 		SetView("all")
@@ -575,7 +668,7 @@ end
 local function TabButton_OnEnter()
 	local id = this:GetID()
 	if id == 0 then
-		ShowTooltip(this, "All tabs", { "Show every tab at once. Deposits go into " .. TabName(GuildBank.currentTab or 1) .. "." })
+		ShowTooltip(this, L.AllTabs, { L.AllTabsTip })
 		return
 	end
 	local turtleTab = getglobal("GuildBankFrameGuildTab" .. id)
@@ -584,11 +677,11 @@ local function TabButton_OnEnter()
 		for _, item in pairs(GuildBank.items[id] or {}) do
 			if type(item) == "table" and item.guid and item.guid ~= 0 then used = used + 1 end
 		end
-		local lines = { used .. "/" .. MAX_SLOTS .. " slots used" }
-		if Locked(id) then table.insert(lines, "|cffff3333You can't withdraw from this tab.|r") end
+		local lines = { used .. "/" .. MAX_SLOTS .. " " .. L.Items }
+		if Locked(id) then table.insert(lines, "|cffff3333" .. L.CannotWithdrawTip .. "|r") end
 		ShowTooltip(this, TabName(id), lines)
 	else
-		ShowTooltip(this, turtleTab and turtleTab.tooltip or ("Tab " .. id), nil)
+		ShowTooltip(this, turtleTab and turtleTab.tooltip or string.format(L.Tab, id), nil)
 	end
 end
 
@@ -617,6 +710,7 @@ local function CreateTabButton(id, parent)
 	b:SetScript("OnClick", TabButton_OnClick)
 	b:SetScript("OnEnter", TabButton_OnEnter)
 	b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	Skin.Frame(b)
 	return b
 end
 
@@ -642,6 +736,7 @@ local function UpdateFooter()
 				b:SetChecked(db.view == "tab" and GuildBank.currentTab == id)
 				if db.view == "all" and GuildBank.currentTab == id then b.target:Show() else b.target:Hide() end
 			end
+			b:SetAlpha(db.pane == "moneyLog" and 0.4 or 1)
 			b:Show()
 		else
 			b:Hide()
@@ -656,18 +751,29 @@ local function Refresh()
 	dirty = false
 	elapsed = 0
 	if not frame:IsShown() then return end
+	if db.pane ~= "items" then
+		frame.content:Hide()
+		frame.log:Show()
+		RefreshLog()
+		ResizeForPane()
+		UpdateFooter()
+		return
+	end
+	frame.content:Show()
+	frame.log:Hide()
+	frame.logTitle:Hide()
 
 	local guildName = GetGuildInfo("player")
-	frame.title:SetText("Guild Bank" .. (guildName and ("  |cff999999" .. guildName .. "|r") or ""))
+	frame.title:SetText(L.Title .. (guildName and ("  |cff999999" .. guildName .. "|r") or ""))
 
 	local entries, empty, waiting = Collect()
 	pending = waiting
 	local rows = Categories.Build(entries, empty)
 
-	local L = STYLE.layout
+	local SL = STYLE.layout
 	local p = {
-		slot = db.itemSize, gap = L.gap, groupGap = L.groupGap,
-		groupPadding = L.groupPadding, labelHeight = L.labelHeight,
+		slot = db.itemSize, gap = SL.gap, groupGap = SL.groupGap,
+		groupPadding = SL.groupPadding, labelHeight = SL.labelHeight,
 	}
 	local chromeHeight = 2 * STYLE.padding + STYLE.headerHeight + STYLE.footerHeight + 8
 	local maxHeight = UIParent:GetHeight() * 0.9 - chromeHeight
@@ -699,6 +805,7 @@ local function Refresh()
 			b:SetFrameLevel(g:GetFrameLevel() + 2)
 			b.border:SetFrameLevel(b:GetFrameLevel() + 1)
 			UpdateItemButton(b, entry, p.slot)
+			Skin.Frame(b)
 		end
 	end
 	for i = used + 1, table.getn(buttons) do
@@ -717,7 +824,7 @@ local function Refresh()
 	if contentHeight > maxHeight then scale = math.max(0.5, maxHeight / contentHeight) end
 	if frame:GetScale() ~= scale then frame:SetScale(scale) end
 
-	frame.empty:SetText(table.getn(entries) == 0 and empty == 0 and "Loading the guild bank..." or "")
+	frame.empty:SetText(table.getn(entries) == 0 and empty == 0 and L.Loading or "")
 
 	UpdateFooter()
 end
@@ -731,6 +838,7 @@ local function SearchBox(parent)
 	box:SetTextInsets(18, 18, 0, 0)
 	box:SetMaxLetters(60)
 	SetBackdrop(box, STYLE.editBg, STYLE.editBorder, WHITE, 1, 1)
+	Skin.EditBox(box)
 
 	local icon = box:CreateTexture(nil, "OVERLAY")
 	icon:SetTexture(IMG .. "Search")
@@ -741,7 +849,7 @@ local function SearchBox(parent)
 
 	local placeholder = box:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	placeholder:SetPoint("LEFT", box, "LEFT", 18, 0)
-	placeholder:SetText(SEARCH or "Search")
+	placeholder:SetText(L.Search)
 
 	local clear = CreateFrame("Button", nil, box)
 	clear:SetWidth(12)
@@ -755,6 +863,7 @@ local function SearchBox(parent)
 		box:SetText("")
 		box:ClearFocus()
 	end)
+	Skin.Frame(clear)
 	clear:Hide()
 
 	box:SetScript("OnTextChanged", function()
@@ -815,6 +924,7 @@ local function CreateWindow()
 	frame:SetWidth(STYLE.minWidth)
 	frame:SetHeight(200)
 	SetBackdrop(frame, STYLE.windowBg, STYLE.windowBorder)
+	Skin.Frame(frame, 0.9)
 	PlaceWindow()
 	table.insert(UISpecialFrames, "GuildBankshuiFrame")
 
@@ -837,10 +947,8 @@ local function CreateWindow()
 	end)
 	frame:SetScript("OnUpdate", function()
 		elapsed = elapsed + (arg1 or 0)
-		-- items still loading: look again every second
-		if dirty or (pending and elapsed >= 1) then
-			Refresh()
-		end
+		if dirty or (pending and elapsed >= 1) then Refresh() end
+		if logDirty and db.pane ~= "items" then RefreshLog() end
 	end)
 
 	local pad = STYLE.padding
@@ -862,14 +970,31 @@ local function CreateWindow()
 	close:GetHighlightTexture():SetBlendMode("ADD")
 	close:GetHighlightTexture():SetTexCoord(0.2, 0.75, 0.25, 0.75)
 	close:SetScript("OnClick", function() frame:Hide() end)
+	Skin.Frame(close)
 
-	local classic = ToolbarButton(frame, IMG .. "Bank", "Turtle's guild bank window",
-		"Logs, money log, tab settings and buying tabs. Closes this window until the next visit.", ShowClassic)
-	classic:SetPoint("RIGHT", close, "LEFT", -11, 0)
+	local moneyLogButton = ToolbarButton(frame, IMG .. "Info", L.MoneyLog, L.MoneyLog, function()
+		db.pane = db.pane == "moneyLog" and "items" or "moneyLog"
+		MarkDirty()
+		logDirty = true
+	end)
+	moneyLogButton:SetPoint("RIGHT", close, "LEFT", -11, 0)
+	Skin.Frame(moneyLogButton)
 
-	local info = ToolbarButton(frame, IMG .. "Info", "GuildBankshui",
-		"Right-click: withdraw|nClick: pick up, then click a bag slot|nShift-click: link or split|nDrop or right-click a bag item: deposit into the selected tab|n/gbshui for options", function() end)
+	local itemLogButton = ToolbarButton(frame, IMG .. "Bank", L.ItemLog, L.ItemLog, function()
+		db.pane = db.pane == "itemLog" and "items" or "itemLog"
+		MarkDirty()
+		logDirty = true
+	end)
+	itemLogButton:SetPoint("RIGHT", moneyLogButton, "LEFT", -8, 0)
+	Skin.Frame(itemLogButton)
+
+	local classic = ToolbarButton(frame, IMG .. "Bank", L.BankWindow, L.BankWindowTip, ShowClassic)
+	classic:SetPoint("RIGHT", itemLogButton, "LEFT", -8, 0)
+	Skin.Frame(classic)
+
+	local info = ToolbarButton(frame, IMG .. "Info", L.HelpTitle, L.Help, function() end)
 	info:SetPoint("RIGHT", classic, "LEFT", -8, 0)
+	Skin.Frame(info)
 
 	frame.search = SearchBox(frame)
 	frame.search:SetPoint("RIGHT", info, "LEFT", -14, 0)
@@ -882,6 +1007,20 @@ local function CreateWindow()
 
 	frame.empty = frame:CreateFontString(nil, "OVERLAY", "GameFontDisable")
 	frame.empty:SetPoint("TOP", frame, "TOP", 0, -(pad + STYLE.headerHeight + 30))
+
+	frame.logTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	frame.logTitle:SetPoint("TOPLEFT", frame, "TOPLEFT", pad + 2, -(pad + STYLE.headerHeight + 6))
+	frame.logTitle:SetText(L.ItemLog)
+	frame.logTitle:Hide()
+
+	frame.log = CreateFrame("ScrollingMessageFrame", "GuildBankshuiLogFrame", frame, "GuildBankFrameLogTemplate")
+	frame.log:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, -(pad + STYLE.headerHeight + 26))
+	frame.log:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -pad, pad + STYLE.footerHeight + 8)
+	frame.log:SetFont("Fonts\\FRIZQT__.TTF", 12)
+	frame.log:SetMaxLines(512)
+	frame.log:Hide()
+	frame.log:SetScript("OnMouseWheel", function() ChatFrame_OnMouseWheel(arg1) end)
+	frame.log:SetScript("OnHyperlinkClick", function() ChatFrame_OnHyperlinkShow(arg1, arg2, arg3) end)
 
 	-- footer: tabs and withdrawals, then money
 	frame.footer = CreateFrame("Frame", nil, frame)
@@ -906,15 +1045,17 @@ local function CreateWindow()
 	deposit:SetWidth(70)
 	deposit:SetHeight(18)
 	deposit:SetPoint("BOTTOMLEFT", frame.footer, "BOTTOMLEFT", 0, 0)
-	deposit:SetText(DEPOSIT or "Deposit")
+	deposit:SetText(L.Deposit)
 	deposit:SetScript("OnClick", function() StaticPopup_Show("GUILDBANK_DEPOSIT_MONEY") end)
+	Skin.Button(deposit)
 
 	local withdraw = CreateFrame("Button", "GuildBankshuiWithdrawMoney", frame.footer, "UIPanelButtonTemplate")
 	withdraw:SetWidth(70)
 	withdraw:SetHeight(18)
 	withdraw:SetPoint("LEFT", deposit, "RIGHT", 4, 0)
-	withdraw:SetText(WITHDRAW or "Withdraw")
+	withdraw:SetText(L.Withdraw)
 	withdraw:SetScript("OnClick", function() StaticPopup_Show("GUILDBANK_WITHDRAW_MONEY") end)
+	Skin.Button(withdraw)
 
 	-- way back from Turtle's window
 	local back = CreateFrame("Button", "GuildBankshuiBackButton", GuildBankFrame, "UIPanelButtonTemplate")
@@ -946,6 +1087,18 @@ local function InstallHooks()
 		Wrap(name)
 	end
 
+	for _, name in ipairs({ "AppendLog", "AppendMoneyLog" }) do
+		local original = GuildBank[name]
+		if type(original) == "function" then
+			GuildBank[name] = function(self, a, b)
+				local r = original(self, a, b)
+				logDirty = true
+				MarkDirty()
+				return r
+			end
+		end
+	end
+
 	local onShow = GuildBankFrame_OnShow
 	GuildBankFrame_OnShow = function()
 		if onShow then onShow() end
@@ -974,29 +1127,57 @@ local function Slash(msg)
 	local number = tonumber(value)
 	if cmd == "on" or cmd == "off" then
 		db.enabled = cmd == "on"
-		Print("guild bank window " .. (db.enabled and "on" or "off (Turtle's window is used)") .. ".")
+		Print(L.Chat.On)
+		if not db.enabled then Print(L.Chat.Off) end
 	elseif cmd == "columns" and number then
 		db.columns = math.max(8, math.min(30, math.floor(number)))
-		Print("columns: " .. db.columns)
+		Print(string.format(L.Chat.Columns, db.columns))
 		MarkDirty()
 	elseif cmd == "size" and number then
 		db.itemSize = math.max(24, math.min(48, math.floor(number)))
-		Print("slot size: " .. db.itemSize)
+		Print(string.format(L.Chat.Size, db.itemSize))
 		MarkDirty()
 	elseif cmd == "all" or cmd == "tab" then
 		SetView(cmd)
+	elseif cmd == "log" then
+		if value == "item" then db.pane = "itemLog"
+		elseif value == "money" then db.pane = "moneyLog"
+		else db.pane = "items" end
+		Print(string.format(L.Chat.Pane, db.pane))
+		MarkDirty()
+		logDirty = true
+	elseif cmd == "skin" then
+		db.skin = value == "bagshui" and "bagshui" or "auto"
+		Skin.SetMode(db.skin)
+		Print(string.format(L.Chat.Skin, db.skin))
+		MarkDirty()
+		ReloadUI()
 	elseif cmd == "reset" then
 		db.left, db.top = nil, nil
 		PlaceWindow()
-		Print("window position reset.")
+		Print(L.Chat.Reset)
 	else
-		Print("/gbshui on | off - use this window or Turtle's")
-		Print("/gbshui columns <8-30> - slots per line (now " .. db.columns .. ")")
-		Print("/gbshui size <24-48> - slot size (now " .. db.itemSize .. ")")
-		Print("/gbshui tab | all - show the selected tab or every tab")
-		Print("/gbshui reset - move the window back to the middle")
+		for _, line in ipairs(L.HelpLines) do Print(string.format(line, db.columns, db.columns, db.itemSize, db.itemSize)) end
 	end
 end
+
+local function ApplySkin()
+	if not frame or not db or not Skin.Enabled(db.skin) then return end
+	Skin.Frame(frame, 0.9)
+	Skin.EditBox(frame.search)
+	Skin.MessageFrame(frame.log)
+	for _, b in ipairs(tabButtons) do Skin.Frame(b) end
+	for _, g in pairs(groupFrames) do Skin.Frame(g) end
+	for _, b in ipairs(buttons) do Skin.Frame(b) end
+	Skin.Button(getglobal("GuildBankshuiDepositMoney"))
+	Skin.Button(getglobal("GuildBankshuiWithdrawMoney"))
+end
+
+local skinLoader = CreateFrame("Frame")
+skinLoader:RegisterEvent("ADDON_LOADED")
+skinLoader:SetScript("OnEvent", function()
+	if arg1 == "pfUI" then ApplySkin() end
+end)
 
 local loader = CreateFrame("Frame")
 loader:RegisterEvent("VARIABLES_LOADED")
@@ -1006,6 +1187,7 @@ loader:SetScript("OnEvent", function()
 	for key, value in pairs(DEFAULTS) do
 		if db[key] == nil then db[key] = value end
 	end
+	Skin.SetMode(db.skin)
 	if not frame then
 		CreateWindow()
 		InstallHooks()
@@ -1022,6 +1204,8 @@ GuildBankshui = {
 	Refresh = function() if frame then Refresh() end end,
 	SetQuery = function(text) if frame then frame.search:SetText(text or "") end end,
 	SetView = SetView,
+	SetPane = function(pane) db.pane = pane; MarkDirty(); logDirty = true end,
+	LogLines = LogLines,
 	Collect = function() return Collect() end,
 	ShowClassic = function() ShowClassic() end,
 	ShowOwn = function() ShowOwn() end,

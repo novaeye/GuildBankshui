@@ -376,7 +376,7 @@ GuildBank.moneyLog = {
 GuildBankshui.SetPane("itemLog")
 M.Tick()
 local itemLogLines = table.concat(GuildBankshuiLogFrame._messages or {}, "\n")
-check(string.find(itemLogLines, "物品日志", 1, true) ~= nil, "item log shows its Chinese title")
+check(GuildBankshuiFrame.logTitle._text == "物品日志", "item log shows its Chinese title")
 check(string.find(itemLogLines, "存入", 1, true) ~= nil and string.find(itemLogLines, "取出", 1, true) ~= nil, "item log shows Chinese actions")
 check(string.find(itemLogLines, "x3", 1, true) ~= nil, "item log shows stack count")
 GuildBankshui.SetPane("moneyLog")
