@@ -204,6 +204,7 @@ function Region:GetTextColor() local c = self._textColor or { 1, 1, 1, 1 } retur
 function Region:SetJustifyH(j) self._justifyH = j end
 function Region:GetTextWidth() return textWidth(self) end
 function Region:SetFontObject(o) self._fontSize = 10 end
+function Region:SetFont(path, size, flags) self._font = { path, size, flags } self._fontSize = size end
 function Region:ClearFocus() if self._focus then self._focus = false self:Fire("OnEditFocusLost") end end
 function Region:SetFocus() self._focus = true self:Fire("OnEditFocusGained") end
 

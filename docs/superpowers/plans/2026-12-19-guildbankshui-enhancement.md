@@ -309,11 +309,11 @@ function Skin.Frame(frame, transparency)
 	frame.pfui_skinned = true
 end
 
-function Skin.Button(button)
+function Skin.Button(button, icon)
 	if not button or button.pfui_skinned then return end
 	local a = api()
 	if not a then return end
-	a.SkinButton(button, nil, nil, nil, nil, true)
+	a.SkinButton(button, nil, nil, nil, icon, true)
 	button.pfui_skinned = true
 end
 
@@ -634,7 +634,7 @@ local function Refresh()
 		logDirty = true
 	end)
 	moneyLogButton:SetPoint("RIGHT", close, "LEFT", -11, 0)
-	Skin.Button(moneyLogButton)
+	Skin.Frame(moneyLogButton)
 
 	local itemLogButton = ToolbarButton(frame, IMG .. "Bank", L.ItemLog, L.ItemLog, function()
 		db.pane = db.pane == "itemLog" and "items" or "itemLog"
@@ -642,15 +642,15 @@ local function Refresh()
 		logDirty = true
 	end)
 	itemLogButton:SetPoint("RIGHT", moneyLogButton, "LEFT", -8, 0)
-	Skin.Button(itemLogButton)
+	Skin.Frame(itemLogButton)
 
 	local classic = ToolbarButton(frame, IMG .. "Bank", L.BankWindow, L.BankWindowTip, ShowClassic)
 	classic:SetPoint("RIGHT", itemLogButton, "LEFT", -8, 0)
-	Skin.Button(classic)
+	Skin.Frame(classic)
 
 	local info = ToolbarButton(frame, IMG .. "Info", L.HelpTitle, L.Help, function() end)
 	info:SetPoint("RIGHT", classic, "LEFT", -8, 0)
-	Skin.Button(info)
+	Skin.Frame(info)
 ```
 
 在 `frame.empty` 的定义之后插入：
@@ -671,7 +671,7 @@ local function Refresh()
 	frame.log:SetScript("OnHyperlinkClick", function() ChatFrame_OnHyperlinkShow(arg1, arg2, arg3) end)
 ```
 
-在 `close` 按钮创建后加入 `Skin.Button(close)`；在 `deposit`/`withdraw` 按钮创建后加入 `Skin.Button(deposit)` / `Skin.Button(withdraw)`；在 `CreateTabButton` 返回前加入 `Skin.Button(b)`；在 `GetGroupFrame` 创建后加入 `Skin.Frame(g)`。
+在 `close` 按钮创建后加入 `Skin.Frame(close)`；在 `deposit`/`withdraw` 按钮创建后加入 `Skin.Button(deposit)` / `Skin.Button(withdraw)`；在 `CreateTabButton` 返回前加入 `Skin.Frame(b)`（标签按钮用 normal texture 当图标，不能走 `Skin.Button`）；在 `GetGroupFrame` 创建后加入 `Skin.Frame(g)`。
 
 把 `909`/`916` 行的按钮文本替换为 `L.Deposit` / `L.Withdraw`。
 

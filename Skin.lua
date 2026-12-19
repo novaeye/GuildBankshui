@@ -4,7 +4,7 @@ GuildBankshuiSkin = {}
 local Skin = GuildBankshuiSkin
 local mode = "auto"
 
-function Skin.SetMode(value) mode = value end
+function Skin.SetMode(value) mode = value == "bagshui" and "bagshui" or "auto" end
 
 local function api()
 	if mode == "bagshui" then return nil end
@@ -25,14 +25,16 @@ end
 
 function Skin.Font(size)
 	local a = api()
-	if not a then return nil end
-	return pfUI.font_default, size or tonumber(config().global.font_size), "OUTLINE"
+	local c = config()
+	if not a or not c or not c.global then return nil end
+	return pfUI.font_default, size or tonumber(c.global.font_size), "OUTLINE"
 end
 
 function Skin.BorderColor()
 	local a = api()
-	if not a then return nil end
-	return a.GetStringColor(config().appearance.border.color)
+	local c = config()
+	if not a or not c or not c.appearance or not c.appearance.border then return nil end
+	return a.GetStringColor(c.appearance.border.color)
 end
 
 function Skin.Frame(frame, transparency)
@@ -44,26 +46,28 @@ function Skin.Frame(frame, transparency)
 	frame.pfui_skinned = true
 end
 
-function Skin.Button(button)
+function Skin.Button(button, icon)
 	if not button or button.pfui_skinned then return end
 	local a = api()
 	if not a then return end
-	a.SkinButton(button, nil, nil, nil, nil, true)
+	a.SkinButton(button, nil, nil, nil, icon, true)
 	button.pfui_skinned = true
 end
 
 function Skin.EditBox(box)
-	if not box or box.pfui_skinned then return end
-	Skin.Frame(box)
+	if not box or box.pfui_font_skinned then return end
 	local font, size, flags = Skin.Font()
-	if font then box:SetFont(font, size, flags) end
-	box.pfui_skinned = true
+	if not font then return end
+	box:SetFont(font, size, flags)
+	box.pfui_font_skinned = true
+	Skin.Frame(box)
 end
 
 function Skin.MessageFrame(frame)
-	if not frame or frame.pfui_skinned then return end
-	Skin.Frame(frame)
+	if not frame or frame.pfui_font_skinned then return end
 	local font, size, flags = Skin.Font()
-	if font then frame:SetFont(font, size, flags) end
-	frame.pfui_skinned = true
+	if not font then return end
+	frame:SetFont(font, size, flags)
+	frame.pfui_font_skinned = true
+	Skin.Frame(frame)
 end
