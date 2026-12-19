@@ -437,7 +437,9 @@ local function CreateItemButton(index, parent)
 	b.icon:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -iconAnchor, iconAnchor)
 
 	b.glow = b:CreateTexture(nil, "OVERLAY")
-	b.glow:SetTexture(SKIN.glowTexture)
+	-- Bagshui's Flat-InnerGlow leaves solid corner blocks on our lightweight buttons,
+	-- so keep the runtime color/opacity/anchor but use the artifact-free Classic glow.
+	b.glow:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
 	b.glow:SetBlendMode("ADD")
 
 	b.border = CreateFrame("Frame", nil, b)
