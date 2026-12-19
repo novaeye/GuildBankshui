@@ -6,6 +6,7 @@ dofile("tools/fakebank.lua")
 dofile("Layout.lua")
 dofile("Locale.lua")
 dofile("Categories.lua")
+dofile("Skin.lua")
 dofile("GuildBankshui.lua")
 
 local M = MockWoW

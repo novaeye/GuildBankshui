@@ -151,6 +151,8 @@ check(GuildBankshuiCategories.Classify(mount) == "Mounts", "zhCN mount tooltip n
 local scroll = GuildBankshuiLocale.Normalize({ name = "卷轴：力量 IV", type = "消耗品" })
 check(string.find(scroll.name, "^Scroll of", 1) ~= nil, "zhCN scroll prefix normalizes")
 check(GuildBankshuiLocale.Group("Trade Goods") == "商品", "group name is translated")
+check(not GuildBankshuiSkin.Enabled("auto"), "no pfUI means no skin in offline tests")
+check(not GuildBankshuiSkin.Enabled("bagshui"), "bagshui mode disables pfUI skin")
 
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
 if failed > 0 then os.exit(1) end
