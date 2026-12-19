@@ -15,10 +15,18 @@ local function environment()
 	return pfUI
 end
 
+local function moneyButtonColor()
+	if not PFUI_CLASS_COLORS or type(UnitClassBase) ~= "function" then return nil end
+	local classColors = PFUI_CLASS_COLORS[UnitClassBase("player")]
+	if not classColors or type(classColors.GetRGB) ~= "function" then return nil end
+	return classColors:GetRGB()
+end
+
 local function skinMoneyButton(name)
 	local button = getglobal(name)
 	if not button or button.pfUISkinned then return end
-	pfUI.api.SkinButton(button, nil, nil, nil, nil, true)
+	local r, g, b = moneyButtonColor()
+	pfUI.api.SkinButton(button, r, g, b, nil, false)
 	button.pfUISkinned = true
 end
 
@@ -28,14 +36,23 @@ local function skinCloseButton()
 	button:SetNormalTexture(nil)
 	button:SetPushedTexture(nil)
 	button:SetHighlightTexture(nil)
-	pfUI.api.SkinCloseButton(button, getglobal("GuildBankshuiFrame"), -6, -5)
+	pfUI.api.SkinCloseButton(button, getglobal("GuildBankshuiFrame"), -6, -14)
 	button.pfUISkinned = true
+end
+
+local function skinMainWindow()
+	local frame = getglobal("GuildBankshuiFrame")
+	if not frame or frame.pfUISkinned then return end
+	pfUI.api.CreateBackdrop(frame, nil, true)
+	pfUI.api.CreateBackdropShadow(frame)
+	frame.pfUISkinned = true
 end
 
 function Skin.Apply()
 	local p = environment()
 	if not p then return end
 	if p.env.C.disabled and p.env.C.disabled.skin_GuildBankshui == "1" then return end
+	skinMainWindow()
 	skinMoneyButton("GuildBankshuiDepositMoney")
 	skinMoneyButton("GuildBankshuiWithdrawMoney")
 	skinCloseButton()

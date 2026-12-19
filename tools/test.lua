@@ -33,10 +33,18 @@ Bagshui = {
 	},
 }
 MOCK_PFUI = true
+PFUI_CLASS_COLORS = { WARRIOR = { GetRGB = function() return 0.78, 0.61, 0.43 end } }
+function UnitClassBase() return "WARRIOR" end
 pfUI = {
 	api = {
-		SkinButton = function(button) button._pfuiButton = true end,
+		SkinButton = function(button, cr, cg, cb, icon, disableHighlight)
+			button._pfuiButton = true
+			button._pfuiColor = { cr, cg, cb }
+			button._pfuiHighlightDisabled = disableHighlight
+		end,
 		SkinCloseButton = function(button, parent, x, y) button._pfuiClose = { parent, x, y } end,
+		CreateBackdrop = function(frame) frame._pfuiBackdrop = true end,
+		CreateBackdropShadow = function(frame) frame._pfuiShadow = true end,
 	},
 	env = { C = { disabled = {} } },
 	RegisterSkin = function(name, version, callback) pfUI._registered = name callback() end,
@@ -226,8 +234,14 @@ check(deposit:GetWidth() == 88 and deposit:GetHeight() == 24, "deposit button is
 check(withdraw:GetWidth() == 88 and withdraw:GetHeight() == 24, "withdraw button is enlarged")
 local _, _, _, depositX, depositY = deposit:GetPoint(1)
 check(depositX == 0 and depositY == 6, "money buttons are spaced below the tabs")
-check(GuildBankshuiFrame.footer:GetHeight() == 56, "footer is tall enough for the buttons")
+check(GuildBankshuiFrame.footer:GetHeight() == 66, "footer is tall enough for the buttons")
+check(GuildBankshuiFrame.footer:GetHeight() - 27 - (depositY + 24) >= 8, "money buttons are separated from the tabs")
 check(deposit._pfuiButton == true and withdraw._pfuiButton == true, "money buttons use pfUI skin")
+check(deposit._pfuiColor[1] == 0.78 and deposit._pfuiColor[2] == 0.61, "money buttons use class-colored borders")
+check(deposit._pfuiHighlightDisabled ~= true and withdraw._pfuiHighlightDisabled ~= true, "money buttons highlight borders on hover")
+check(GuildBankshuiFrame._pfuiBackdrop == true and GuildBankshuiFrame._pfuiShadow == true, "main window uses pfUI backdrop")
+local _, _, _, _, closeY = getglobal("GuildBankshuiCloseButton"):GetPoint(1)
+check(closeY <= -14, "top controls have padding from the window edge")
 local pfuiCloseCount = 0
 for _, child in ipairs(GuildBankshuiFrame._children) do
 	if child._pfuiClose then pfuiCloseCount = pfuiCloseCount + 1 end

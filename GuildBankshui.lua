@@ -42,8 +42,9 @@ local STYLE = {
 	editBg = { 0, 0, 0, 0.25 },
 	editBorder = { 0.5, 0.5, 0.5, 0.5 },
 	padding = 8,
+	topPadding = 16,
 	headerHeight = 22,
-	footerHeight = 56,
+	footerHeight = 66,
 	minWidth = 400,
 	dimmed = 0.25,
 	layout = { gap = 3, rowGap = 3, groupGap = 6, groupPadding = 4, labelHeight = 14 },
@@ -710,7 +711,7 @@ local function Refresh()
 		groupGap = SL.groupGap,
 		groupPadding = SL.groupPadding, labelHeight = SL.labelHeight,
 	}
-	local chromeHeight = 2 * STYLE.padding + STYLE.headerHeight + STYLE.footerHeight + 8
+	local chromeHeight = STYLE.topPadding + STYLE.padding + STYLE.headerHeight + STYLE.footerHeight + 8
 	local maxHeight = UIParent:GetHeight() * 0.9 - chromeHeight
 	local maxColumns = math.floor((UIParent:GetWidth() * 0.95 - 2 * STYLE.padding) / (p.slot + p.gap))
 	local layout = Layout.Fit(rows, db.columns, maxColumns, maxHeight, p)
@@ -885,16 +886,17 @@ local function CreateWindow()
 	end)
 
 	local pad = STYLE.padding
+	local topPad = STYLE.topPadding
 
 	-- header: title, search, toolbar, close
 	frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", pad + 2, -pad - 4)
+	frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", pad + 2, -topPad - 4)
 	frame.title:SetTextColor(1, 1, 1)
 
 	local close = CreateFrame("Button", "GuildBankshuiCloseButton", frame)
 	close:SetWidth(18)
 	close:SetHeight(18)
-	close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -pad + 2, -pad + 1)
+	close:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -pad + 2, -topPad + 1)
 	close:SetNormalTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Up")
 	close:GetNormalTexture():SetTexCoord(0.2, 0.75, 0.25, 0.75)
 	close:SetPushedTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
@@ -915,12 +917,12 @@ local function CreateWindow()
 
 	-- content
 	frame.content = CreateFrame("Frame", nil, frame)
-	frame.content:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, -(pad + STYLE.headerHeight + 4))
+	frame.content:SetPoint("TOPLEFT", frame, "TOPLEFT", pad, -(topPad + STYLE.headerHeight + 4))
 	frame.content:SetWidth(1)
 	frame.content:SetHeight(1)
 
 	frame.empty = frame:CreateFontString(nil, "OVERLAY", "GameFontDisable")
-	frame.empty:SetPoint("TOP", frame, "TOP", 0, -(pad + STYLE.headerHeight + 30))
+	frame.empty:SetPoint("TOP", frame, "TOP", 0, -(topPad + STYLE.headerHeight + 30))
 
 	-- footer: tabs and withdrawals, then money
 	frame.footer = CreateFrame("Frame", nil, frame)
