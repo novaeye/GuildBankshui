@@ -238,6 +238,9 @@ function Region:ClearLines()
 	end
 	self._lines = {}
 end
+math.mod = math.mod or function(a, b) return a - b * math.floor(a / b) end
+table.getn = table.getn or function(t) return #t end
+function date(format, time) return os.date(format, time) end
 function Region:AddLine(text) self._lines = self._lines or {} table.insert(self._lines, { text, 1, 1, 1 }) end
 function Region:AddMessage(text)
 	self._messages = self._messages or {}

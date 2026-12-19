@@ -206,9 +206,9 @@ local function MoneyString(copper)
 	local silver = math.floor(math.mod(copper, 10000) / 100)
 	local bronze = math.mod(copper, 100)
 	local text = ""
-	if gold > 0 then text = text .. gold .. "|cffd7b845" .. L.Gold .. "|r" end
-	if silver > 0 then text = text .. " " .. silver .. "|cff979697" .. L.Silver .. "|r" end
-	if bronze > 0 then text = text .. " " .. bronze .. "|cffa05a39" .. L.Copper .. "|r" end
+	if gold > 0 then text = text .. "|cffd7b845" .. gold .. L.Gold .. "|r" end
+	if silver > 0 then text = text .. " |cff979697" .. silver .. L.Silver .. "|r" end
+	if bronze > 0 then text = text .. " |cffa05a39" .. bronze .. L.Copper .. "|r" end
 	if text == "" then text = "0" .. L.Copper end
 	return text
 end
@@ -257,14 +257,14 @@ local function RefreshLog()
 	logDirty = false
 	if not frame or not frame:IsShown() or db.pane == "items" then return end
 	frame.log:Clear()
-	if not GuildBank.ready then
-		frame.log:AddMessage(L.LogLoading)
-		return
-	end
 	local isMoney = db.pane == "moneyLog"
 	frame.logTitle:Show()
 	frame.logTitle:SetText(isMoney and L.MoneyLog or
 		(db.view == "all" and L.ItemLog .. " - " .. L.AllTabs or L.ItemLog .. " - " .. TabName(GuildBank.currentTab or 1)))
+	if not GuildBank.ready then
+		frame.log:AddMessage(L.LogLoading)
+		return
+	end
 	local lines = LogLines(isMoney and "money" or "item")
 	if table.getn(lines) == 0 then
 		frame.log:AddMessage(L.NoLog)
@@ -412,6 +412,7 @@ end
 
 local buttons = {}
 local groupFrames = {}
+local skinnedFrames = {}
 
 local function ItemButton_OnEnter()
 	local entry = this.entry
@@ -864,6 +865,7 @@ local function SearchBox(parent)
 		box:ClearFocus()
 	end)
 	Skin.Frame(clear)
+	table.insert(skinnedFrames, clear)
 	clear:Hide()
 
 	box:SetScript("OnTextChanged", function()
@@ -971,6 +973,7 @@ local function CreateWindow()
 	close:GetHighlightTexture():SetTexCoord(0.2, 0.75, 0.25, 0.75)
 	close:SetScript("OnClick", function() frame:Hide() end)
 	Skin.Frame(close)
+	table.insert(skinnedFrames, close)
 
 	local moneyLogButton = ToolbarButton(frame, IMG .. "Info", L.MoneyLog, L.MoneyLog, function()
 		db.pane = db.pane == "moneyLog" and "items" or "moneyLog"
@@ -979,6 +982,7 @@ local function CreateWindow()
 	end)
 	moneyLogButton:SetPoint("RIGHT", close, "LEFT", -11, 0)
 	Skin.Frame(moneyLogButton)
+	table.insert(skinnedFrames, moneyLogButton)
 
 	local itemLogButton = ToolbarButton(frame, IMG .. "Bank", L.ItemLog, L.ItemLog, function()
 		db.pane = db.pane == "itemLog" and "items" or "itemLog"
@@ -987,14 +991,17 @@ local function CreateWindow()
 	end)
 	itemLogButton:SetPoint("RIGHT", moneyLogButton, "LEFT", -8, 0)
 	Skin.Frame(itemLogButton)
+	table.insert(skinnedFrames, itemLogButton)
 
 	local classic = ToolbarButton(frame, IMG .. "Bank", L.BankWindow, L.BankWindowTip, ShowClassic)
 	classic:SetPoint("RIGHT", itemLogButton, "LEFT", -8, 0)
 	Skin.Frame(classic)
+	table.insert(skinnedFrames, classic)
 
 	local info = ToolbarButton(frame, IMG .. "Info", L.HelpTitle, L.Help, function() end)
 	info:SetPoint("RIGHT", classic, "LEFT", -8, 0)
 	Skin.Frame(info)
+	table.insert(skinnedFrames, info)
 
 	frame.search = SearchBox(frame)
 	frame.search:SetPoint("RIGHT", info, "LEFT", -14, 0)
@@ -1087,7 +1094,7 @@ local function InstallHooks()
 		Wrap(name)
 	end
 
-	for _, name in ipairs({ "AppendLog", "AppendMoneyLog" }) do
+	for _, name in ipairs({ "AppendLog", "AppendMoneyLog", "Reset" }) do
 		local original = GuildBank[name]
 		if type(original) == "function" then
 			GuildBank[name] = function(self, a, b)
@@ -1143,13 +1150,13 @@ local function Slash(msg)
 		if value == "item" then db.pane = "itemLog"
 		elseif value == "money" then db.pane = "moneyLog"
 		else db.pane = "items" end
-		Print(string.format(L.Chat.Pane, db.pane))
+		Print(string.format(L.Chat.Pane, L.PaneNames[db.pane] or db.pane))
 		MarkDirty()
 		logDirty = true
 	elseif cmd == "skin" then
 		db.skin = value == "bagshui" and "bagshui" or "auto"
 		Skin.SetMode(db.skin)
-		Print(string.format(L.Chat.Skin, db.skin))
+		Print(string.format(L.Chat.Skin, L.SkinNames[db.skin] or db.skin))
 		MarkDirty()
 		ReloadUI()
 	elseif cmd == "reset" then
@@ -1169,6 +1176,7 @@ local function ApplySkin()
 	for _, b in ipairs(tabButtons) do Skin.Frame(b) end
 	for _, g in pairs(groupFrames) do Skin.Frame(g) end
 	for _, b in ipairs(buttons) do Skin.Frame(b) end
+	for _, f in ipairs(skinnedFrames) do Skin.Frame(f) end
 	Skin.Button(getglobal("GuildBankshuiDepositMoney"))
 	Skin.Button(getglobal("GuildBankshuiWithdrawMoney"))
 end

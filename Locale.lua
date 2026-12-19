@@ -48,6 +48,12 @@ Locale.L = {
 		Pane = "当前视图：%s",
 		Skin = "外观模式：%s",
 	},
+	PaneNames = {
+		items = "物品", itemLog = "物品日志", moneyLog = "金币日志",
+	},
+	SkinNames = {
+		auto = "自动（跟随 pfUI）", bagshui = "原版 Bagshui 风格",
+	},
 	HelpLines = {
 		"/gbshui on | off  使用本窗口或原始窗口",
 		"/gbshui columns <8-30>  每行格子数（当前 %d）",
