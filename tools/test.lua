@@ -174,11 +174,20 @@ local moneyLogLines = table.concat(GuildBankshuiLogFrame._messages or {}, "\n")
 check(string.find(moneyLogLines, "123金", 1, true) ~= nil, "money log shows gold")
 check(string.find(moneyLogLines, "45银", 1, true) ~= nil and string.find(moneyLogLines, "67铜", 1, true) ~= nil, "money log shows silver and copper")
 check(string.find(moneyLogLines, "存入金币", 1, true) ~= nil, "money log shows Chinese action")
+GuildBank.log[2] = {
+	{ stamp = 1766127605, player = "Zoe", action = 1, item = 12360, name = "Arcanite Bar", quality = 3, count = 1, randomProperty = 0, enchant = 0 },
+}
+GuildBankshui.SetView("all")
+local merged = GuildBankshui.LogLines("item")
+check(string.find(merged[1], "Zoe", 1, true) ~= nil, "all-tabs log merges and sorts newest first")
+check(string.find(merged[1], "|Hitem:12360:0:0:", 1, true) ~= nil, "log item uses a clickable 1.12 link")
 GuildBankshui.SetPane("items")
+M.Tick()
+GuildBankshui.SetPane("moneyLog")
 M.Tick()
 GuildBank:AppendMoneyLog("1766127604;Nova;5;99")
 M.Tick()
-check(string.find(table.concat(GuildBankshui.LogLines("money"), "\n"), "99", 1, true) ~= nil, "appended money log is refreshed")
+check(string.find(table.concat(GuildBankshuiLogFrame._messages or {}, "\n"), "99", 1, true) ~= nil, "appended money log repaints the log frame")
 
 print(string.format("%d passed, %d failed (%s)", passed, failed, _VERSION))
 if failed > 0 then os.exit(1) end

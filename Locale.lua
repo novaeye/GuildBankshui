@@ -59,7 +59,7 @@ Locale.L = {
 		"/gbshui columns <8-30>  每行格子数（当前 %d）",
 		"/gbshui size <24-48>  格子大小（当前 %d）",
 		"/gbshui tab | all  显示所选标签或全部标签",
-		"/gbshui log items|item|money  切换物品/金币日志",
+		"/gbshui log items|item|money  切换视图（不带参数查询当前视图）",
 		"/gbshui skin auto|bagshui  外观模式",
 		"/gbshui reset  窗口回到屏幕中央",
 	},

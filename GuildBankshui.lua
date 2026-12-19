@@ -60,7 +60,6 @@ local classicThisVisit = false
 local switchingToClassic = false
 local turtlePoints
 local lastPickup
-local lastLayoutKey
 local logDirty = true
 
 local function Print(msg)
@@ -232,7 +231,10 @@ end
 local function SortedLog(tbl)
 	local out = {}
 	for _, line in ipairs(tbl or {}) do table.insert(out, line) end
-	table.sort(out, function(a, b) return (a.stamp or 0) > (b.stamp or 0) end)
+	table.sort(out, function(a, b)
+		if (a.stamp or 0) ~= (b.stamp or 0) then return (a.stamp or 0) > (b.stamp or 0) end
+		return (a.player or "") > (b.player or "")
+	end)
 	return out
 end
 
@@ -949,7 +951,8 @@ local function CreateWindow()
 	end)
 	frame:SetScript("OnUpdate", function()
 		elapsed = elapsed + (arg1 or 0)
-		if dirty or (pending and elapsed >= 1) then Refresh() end
+		if dirty then Refresh() end
+		if db.pane == "items" and pending and elapsed >= 1 then Refresh() end
 		if logDirty and db.pane ~= "items" then RefreshLog() end
 	end)
 
@@ -1134,8 +1137,7 @@ local function Slash(msg)
 	local number = tonumber(value)
 	if cmd == "on" or cmd == "off" then
 		db.enabled = cmd == "on"
-		Print(L.Chat.On)
-		if not db.enabled then Print(L.Chat.Off) end
+		Print(db.enabled and L.Chat.On or L.Chat.Off)
 	elseif cmd == "columns" and number then
 		db.columns = math.max(8, math.min(30, math.floor(number)))
 		Print(string.format(L.Chat.Columns, db.columns))
@@ -1149,10 +1151,12 @@ local function Slash(msg)
 	elseif cmd == "log" then
 		if value == "item" then db.pane = "itemLog"
 		elseif value == "money" then db.pane = "moneyLog"
-		else db.pane = "items" end
+		elseif value == "items" then db.pane = "items" end
 		Print(string.format(L.Chat.Pane, L.PaneNames[db.pane] or db.pane))
-		MarkDirty()
-		logDirty = true
+		if value ~= "" then
+			MarkDirty()
+			logDirty = true
+		end
 	elseif cmd == "skin" then
 		db.skin = value == "bagshui" and "bagshui" or "auto"
 		Skin.SetMode(db.skin)

@@ -30,13 +30,6 @@ function Skin.Font(size)
 	return pfUI.font_default, size or tonumber(c.global.font_size), "OUTLINE"
 end
 
-function Skin.BorderColor()
-	local a = api()
-	local c = config()
-	if not a or not c or not c.appearance or not c.appearance.border then return nil end
-	return a.GetStringColor(c.appearance.border.color)
-end
-
 function Skin.Frame(frame, transparency)
 	if not frame or frame.pfui_skinned then return end
 	local a = api()
