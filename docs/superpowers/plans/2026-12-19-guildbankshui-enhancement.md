@@ -456,7 +456,7 @@ local elapsed = 0
 local pending = false  -- some items weren't in the item cache yet
 local query = ""
 local classicThisVisit = false
-local switchingToClassic = false
+local handoffToClassic = false
 local turtlePoints
 local lastPickup
 local lastLayoutKey
@@ -876,3 +876,8 @@ GuildBankshui.lua
 - Spec coverage: 中文化（Task 1/3/4）、日志（Task 3/4）、pfUI（Task 2/3/4）、Git（Task 5）均有对应任务。
 - `Layout.lua` 按 spec 不改动；日志不写入 SavedVariables。
 - 所有新增函数签名（`Locale.Normalize`、`Locale.Group`、`Skin.*`、`LogLines`、`SetPane`）在测试和使用处一致。
+
+## Post-implementation update (1.1.1)
+
+- 用户反馈日志按钮图标重复、逻辑不清，且物品名仍是英文（Turtle 的 `ShowLog` 才调用 `GetItemInfo` 本地化）。因此日志按钮与 `/gbshui log` 入口已暂时禁用，内部日志代码保留待重新设计。
+- `Skin.CloseButton` 使用 `pfUI.api.SkinCloseButton` 处理关闭按钮；`ShowClassic` 改用持续的 `handoffToClassic` 标记并显式 `GuildBankFrame:Show()`。

@@ -2,6 +2,17 @@
 
 All notable changes to this addon are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-19
+
+### Changed
+- Temporarily disabled the in-window item and money log buttons and `/gbshui log` while the log design is revisited. Logs remain available in Turtle's own window.
+- The close button now uses pfUI's close-button skin when pfUI is loaded.
+
+### Fixed
+- Switching to Turtle's bank window now explicitly shows it and no longer closes the bank during the handoff.
+
+[1.1.1]: https://github.com/novaeye/GuildBankshui/releases/tag/v1.1.1
+
 ## [1.1.0] - 2026-12-19
 
 ### Added

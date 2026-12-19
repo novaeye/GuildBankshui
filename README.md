@@ -16,7 +16,7 @@
 - Quality borders, red tint for items your character can't use, gray for tabs you can't withdraw from.
 - The bank's money, with Deposit and Withdraw buttons, and your remaining weekly withdrawals.
 - Chinese interface throughout, with zhCN item types and tooltips normalized into the same categories as enUS.
-- Item and money log views in the window: per-tab or all-tabs item logs, clickable item links, and colored gold/silver/copper amounts.
+- Item and money log views are temporarily disabled pending a redesign; use Turtle's own window for logs for now.
 - Automatic pfUI styling when pfUI is installed; the original Bagshui-style look otherwise.
 
 ![Searching for "essence": the matches stay bright, everything else fades](screenshots/guildbankshui-search.png)
@@ -31,7 +31,6 @@
 | Ctrl-click an item | Preview it in the dressing room |
 | Drop a bag item on the window, or right-click it in your bags | Deposit into the selected tab |
 | Tab buttons (bottom left) | Show that tab; it also becomes the deposit target |
-| Item log / Money log buttons (top right) | Show item or money logs; click again to return to the item grid |
 | Bank icon (top right) | Turtle's own window, for tab settings and buying tabs |
 
 On Turtle's window, the **GuildBankshui** button brings you back.
@@ -43,7 +42,6 @@ On Turtle's window, the **GuildBankshui** button brings you back.
 /gbshui columns <8-30>  item slots per line (default 14)
 /gbshui size <24-48>    slot size (default 35)
 /gbshui tab | all       show the selected tab or every tab
-/gbshui log items|item|money  switch item view, item log or money log
 /gbshui skin auto|bagshui     follow pfUI automatically or keep the original style
 /gbshui reset           move the window back to the middle
 ```
@@ -60,7 +58,7 @@ Bagshui doesn't need to be installed. Bag addons that deposit or withdraw throug
 
 Turtle's guild bank keeps every tab's items in its `GuildBank` table and talks to the server with addon messages. GuildBankshui reads that table and sends the same `WithdrawItem`, `DepositItem` and split messages Turtle's own slots send. Turtle's window stays open but moves off screen while GuildBankshui is up, because its bag hooks and cursor only work while it's visible. It goes back in place when the bank closes.
 
-Categories match on item type, name and tooltip text, using the same enUS strings as Bagshui's built-in categories. zhCN strings are normalized in `Locale.lua` before classification. Logs are read from Turtle's `GuildBank.log` and `GuildBank.moneyLog`, which Turtle requests when the bank opens; GuildBankshui only wraps the append functions to repaint its log view and sends no extra requests. With pfUI loaded, `Skin.lua` applies pfUI backdrops, buttons and fonts; otherwise the original style is kept.
+Categories match on item type, name and tooltip text, using the same enUS strings as Bagshui's built-in categories. zhCN strings are normalized in `Locale.lua` before classification. The in-window log view is temporarily disabled; use Turtle's own window for item and money logs until the redesign lands. With pfUI loaded, `Skin.lua` applies pfUI backdrops, buttons, the close button and fonts; otherwise the original style is kept.
 
 ## Tools
 

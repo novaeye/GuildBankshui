@@ -56,6 +56,17 @@ function Skin.EditBox(box)
 	Skin.Frame(box)
 end
 
+function Skin.CloseButton(button, parent, offsetX, offsetY)
+	if not button or button.pfui_skinned then return end
+	local a = api()
+	if not a or not a.SkinCloseButton then return end
+	button:SetNormalTexture(nil)
+	button:SetPushedTexture(nil)
+	button:SetHighlightTexture(nil)
+	a.SkinCloseButton(button, parent, offsetX, offsetY)
+	button.pfui_skinned = true
+end
+
 function Skin.MessageFrame(frame)
 	if not frame or frame.pfui_font_skinned then return end
 	local font, size, flags = Skin.Font()

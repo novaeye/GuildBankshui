@@ -200,6 +200,8 @@ end
 check(infoIcons == 1, "only one Info toolbar icon remains")
 check(bankIcons == 1, "only one Bank toolbar icon remains")
 
+GuildBankshui.SetPane("items")
+M.Tick()
 local errorsBefore = table.getn(MockWoW.errors)
 SlashCmdList["GUILDBANKSHUI"]("log money")
 check(table.getn(MockWoW.errors) == errorsBefore + 1, "disabled log command prints one message")

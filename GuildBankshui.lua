@@ -57,7 +57,7 @@ local elapsed = 0
 local pending = false  -- some items weren't in the item cache yet
 local query = ""
 local classicThisVisit = false
-local switchingToClassic = false
+local handoffToClassic = false
 local turtlePoints
 local lastPickup
 local logDirty = true
@@ -213,6 +213,8 @@ local function MoneyString(copper)
 end
 
 local function ItemLogLine(line)
+	-- Disabled pending redesign: Turtle's ShowLog calls GetItemInfo(line.item) to replace
+	-- the server-side English name; this direct table read currently keeps that English name.
 	local quality = line.quality or 1
 	local color = ITEM_QUALITY_COLORS[quality] or ITEM_QUALITY_COLORS[1]
 	local name = line.name or L.Unknown
@@ -415,6 +417,7 @@ end
 local buttons = {}
 local groupFrames = {}
 local skinnedFrames = {}
+local closeButton
 
 local function ItemButton_OnEnter()
 	local entry = this.entry
@@ -627,14 +630,15 @@ end
 
 local function ShowClassic()
 	classicThisVisit = true
-	switchingToClassic = true
+	handoffToClassic = true
 	frame:Hide()
-	switchingToClassic = false
 	RestoreTurtleWindow()
+	GuildBankFrame:Show()
 end
 
 local function ShowOwn()
 	classicThisVisit = false
+	handoffToClassic = false
 	-- Turtle's bag click hooks only deposit and withdraw while its bank tab (not a log) is selected
 	if GuildBank.BottomTab ~= 1 then
 		PanelTemplates_SetTab(GuildBankFrame, 1)
@@ -945,7 +949,7 @@ local function CreateWindow()
 		GuildBankshuiSearchBox:ClearFocus()
 		if GuildBank.cursorFrame:IsShown() then GuildBank:ResetAction() end
 		-- closing this window closes the bank, unless it is handing over to Turtle's
-		if not switchingToClassic and GuildBankFrame:IsShown() then
+		if not handoffToClassic and GuildBankFrame:IsShown() then
 			GuildBankFrameCloseButton_OnClick()
 		end
 	end)
@@ -975,29 +979,11 @@ local function CreateWindow()
 	close:GetHighlightTexture():SetBlendMode("ADD")
 	close:GetHighlightTexture():SetTexCoord(0.2, 0.75, 0.25, 0.75)
 	close:SetScript("OnClick", function() frame:Hide() end)
-	Skin.Frame(close)
-	table.insert(skinnedFrames, close)
-
-	local moneyLogButton = ToolbarButton(frame, IMG .. "Info", L.MoneyLog, L.MoneyLog, function()
-		db.pane = db.pane == "moneyLog" and "items" or "moneyLog"
-		MarkDirty()
-		logDirty = true
-	end)
-	moneyLogButton:SetPoint("RIGHT", close, "LEFT", -11, 0)
-	Skin.Frame(moneyLogButton)
-	table.insert(skinnedFrames, moneyLogButton)
-
-	local itemLogButton = ToolbarButton(frame, IMG .. "Bank", L.ItemLog, L.ItemLog, function()
-		db.pane = db.pane == "itemLog" and "items" or "itemLog"
-		MarkDirty()
-		logDirty = true
-	end)
-	itemLogButton:SetPoint("RIGHT", moneyLogButton, "LEFT", -8, 0)
-	Skin.Frame(itemLogButton)
-	table.insert(skinnedFrames, itemLogButton)
+	closeButton = close
+	Skin.CloseButton(close, frame, -STYLE.padding + 2, -STYLE.padding + 1)
 
 	local classic = ToolbarButton(frame, IMG .. "Bank", L.BankWindow, L.BankWindowTip, ShowClassic)
-	classic:SetPoint("RIGHT", itemLogButton, "LEFT", -8, 0)
+	classic:SetPoint("RIGHT", close, "LEFT", -11, 0)
 	Skin.Frame(classic)
 	table.insert(skinnedFrames, classic)
 
@@ -1124,6 +1110,7 @@ local function InstallHooks()
 		if onHide then onHide() end
 		RestoreTurtleWindow()
 		classicThisVisit = false
+		handoffToClassic = false
 		if frame:IsShown() then frame:Hide() end
 	end
 end
@@ -1149,14 +1136,7 @@ local function Slash(msg)
 	elseif cmd == "all" or cmd == "tab" then
 		SetView(cmd)
 	elseif cmd == "log" then
-		if value == "item" then db.pane = "itemLog"
-		elseif value == "money" then db.pane = "moneyLog"
-		elseif value == "items" then db.pane = "items" end
-		Print(string.format(L.Chat.Pane, L.PaneNames[db.pane] or db.pane))
-		if value ~= "" then
-			MarkDirty()
-			logDirty = true
-		end
+		Print(L.LogDisabled)
 	elseif cmd == "skin" then
 		db.skin = value == "bagshui" and "bagshui" or "auto"
 		Skin.SetMode(db.skin)
@@ -1181,6 +1161,7 @@ local function ApplySkin()
 	for _, g in pairs(groupFrames) do Skin.Frame(g) end
 	for _, b in ipairs(buttons) do Skin.Frame(b) end
 	for _, f in ipairs(skinnedFrames) do Skin.Frame(f) end
+	Skin.CloseButton(closeButton, frame, -STYLE.padding + 2, -STYLE.padding + 1)
 	Skin.Button(getglobal("GuildBankshuiDepositMoney"))
 	Skin.Button(getglobal("GuildBankshuiWithdrawMoney"))
 end
@@ -1199,6 +1180,7 @@ loader:SetScript("OnEvent", function()
 	for key, value in pairs(DEFAULTS) do
 		if db[key] == nil then db[key] = value end
 	end
+	db.pane = "items"
 	Skin.SetMode(db.skin)
 	if not frame then
 		CreateWindow()
