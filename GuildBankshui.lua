@@ -45,7 +45,7 @@ local STYLE = {
 	footerHeight = 46,
 	minWidth = 400,
 	dimmed = 0.25,
-	layout = { gap = 4, groupGap = 6, groupPadding = 4, labelHeight = 14 },
+	layout = { gap = 2, groupGap = 6, groupPadding = 4, labelHeight = 14 },
 }
 
 local db
@@ -436,12 +436,6 @@ local function CreateItemButton(index, parent)
 	b.icon:SetPoint("TOPLEFT", b, "TOPLEFT", iconAnchor, -iconAnchor)
 	b.icon:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -iconAnchor, iconAnchor)
 
-	b.glow = b:CreateTexture(nil, "OVERLAY")
-	-- Bagshui's Flat-InnerGlow leaves solid corner blocks on our lightweight buttons,
-	-- so keep the runtime color/opacity/anchor but use the artifact-free Classic glow.
-	b.glow:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
-	b.glow:SetBlendMode("ADD")
-
 	b.border = CreateFrame("Frame", nil, b)
 	b.border:SetFrameLevel(b:GetFrameLevel() + 3)
 	b.border:SetPoint("TOPLEFT", b, "TOPLEFT", -a, a)
@@ -471,16 +465,10 @@ local function UpdateItemButton(b, entry, size)
 	b.entry = entry
 	b:SetWidth(size)
 	b:SetHeight(size)
-	local glowAnchor = SKIN.glowAnchor
-	b.glow:ClearAllPoints()
-	b.glow:SetPoint("TOPLEFT", b, "TOPLEFT", -glowAnchor, glowAnchor)
-	b.glow:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", glowAnchor, -glowAnchor)
-	b.glow:Show()
 
 	local defaultColor = SKIN.borderDefaultColor
 	if entry.empty then
 		b.icon:Hide()
-		b.glow:SetVertexColor(1, 1, 1, 0)
 		b.border:SetBackdropBorderColor(defaultColor.r, defaultColor.g, defaultColor.b, defaultColor.a)
 		if SKIN.borderAlwaysShow then b.border:Show() else b.border:Hide() end
 		b.count:SetText(entry.count)
@@ -492,11 +480,9 @@ local function UpdateItemButton(b, entry, size)
 		local color = ITEM_QUALITY_COLORS[quality]
 		if quality >= 2 and color then
 			b.border:SetBackdropBorderColor(color.r, color.g, color.b, SKIN.borderOpacity)
-			b.glow:SetVertexColor(color.r, color.g, color.b, SKIN.glowOpacity)
 			b.border:Show()
 		else
 			b.border:SetBackdropBorderColor(defaultColor.r, defaultColor.g, defaultColor.b, defaultColor.a)
-			b.glow:SetVertexColor(1, 1, 1, 0)
 			if SKIN.borderAlwaysShow then b.border:Show() else b.border:Hide() end
 		end
 		local locked = Locked(entry.tab)
