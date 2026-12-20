@@ -26,6 +26,7 @@ Locale.L = {
 	Withdraw = "取出金币",
 	LogWindow = "公会银行日志",
 	LogWindowTip = "查看物品日志与金币日志。",
+	LogButton = "操作日志",
 	LogItems = "物品日志",
 	LogMoney = "金币日志",
 	Tab = "标签 %d",

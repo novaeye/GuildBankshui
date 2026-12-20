@@ -5,7 +5,7 @@ GuildBankshuiLog = {}
 local Log = GuildBankshuiLog
 
 local MAX_TABS = 5
-local LOG_WIDTH = 640
+local LOG_WIDTH = 480
 local LOG_GAP = 8
 local STAMP_FORMAT = "%A %d %b %Y %H:%M"
 
@@ -53,8 +53,11 @@ local function FormatMoney(money)
 end
 
 local function ItemLink(line)
-	local name = line.name or UNKNOWN
-	local quality = line.quality or 1
+	-- line.name comes from the server and may be in another language; resolve the
+	-- client's localized name the same way Turtle's ShowLog does.
+	local name, _, quality = GetItemInfo(line.item)
+	name = name or line.name or UNKNOWN
+	quality = quality or line.quality or 1
 	local hex = ITEM_QUALITY_COLORS[quality] and ITEM_QUALITY_COLORS[quality].hex or "|cffffffff"
 	local count = line.count and line.count > 1 and (" x" .. line.count) or ""
 	return "|Hitem:" .. line.item .. ":" .. (line.enchant or 0) .. ":" ..
@@ -190,6 +193,20 @@ local function CreateFrameLog()
 	entries:SetFontObject(GameFontNormalSmall)
 	entries:SetJustifyH("LEFT")
 	entries:EnableMouse(true)
+	entries:EnableMouseWheel(true)
+	entries:SetFading(false)
+	entries:SetTimeVisible(1800)
+	entries:SetScript("OnMouseWheel", function() ChatFrame_OnMouseWheel(arg1) end)
+	entries:SetScript("OnHyperlinkClick", function() ChatFrame_OnHyperlinkShow(arg1, arg2, arg3) end)
+	entries:SetScript("OnHyperlinkEnter", function()
+		local _, _, linktype = string.find(arg1 or "", "^(.-):(.+)$")
+		if linktype == "item" then
+			GameTooltip:SetOwner(this, "ANCHOR_CURSOR")
+			GameTooltip:SetHyperlink(arg1)
+			GameTooltip:Show()
+		end
+	end)
+	entries:SetScript("OnHyperlinkLeave", function() GameTooltip:Hide() end)
 
 	SetLogView("items")
 end

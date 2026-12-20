@@ -913,12 +913,8 @@ local function CreateWindow()
 	local info = ToolbarButton(frame, IMG .. "Info", L.HelpTitle, L.Help, function() end)
 	info:SetPoint("RIGHT", classic, "LEFT", -8, 0)
 
-	local logButton = ToolbarButton(frame, "Interface\\Icons\\INV_Misc_Book_09", L.LogWindow, L.LogWindowTip,
-		function() GuildBankshuiLog.Toggle() end, "GuildBankshuiLogButton")
-	logButton:SetPoint("RIGHT", info, "LEFT", -8, 0)
-
 	frame.search = SearchBox(frame)
-	frame.search:SetPoint("RIGHT", logButton, "LEFT", -14, 0)
+	frame.search:SetPoint("RIGHT", info, "LEFT", -14, 0)
 
 	-- content
 	frame.content = CreateFrame("Frame", nil, frame)
@@ -961,6 +957,13 @@ local function CreateWindow()
 	withdraw:SetPoint("LEFT", deposit, "RIGHT", 4, 0)
 	withdraw:SetText(L.Withdraw)
 	withdraw:SetScript("OnClick", function() StaticPopup_Show("GUILDBANK_WITHDRAW_MONEY") end)
+
+	local logButton = CreateFrame("Button", "GuildBankshuiLogButton", frame.footer, "UIPanelButtonTemplate")
+	logButton:SetWidth(88)
+	logButton:SetHeight(24)
+	logButton:SetPoint("LEFT", withdraw, "RIGHT", 4, 0)
+	logButton:SetText(L.LogButton)
+	logButton:SetScript("OnClick", function() GuildBankshuiLog.Toggle() end)
 
 	-- way back from Turtle's window
 	local back = CreateFrame("Button", "GuildBankshuiBackButton", GuildBankFrame, "UIPanelButtonTemplate")

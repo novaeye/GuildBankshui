@@ -2,6 +2,16 @@
 
 All notable changes to this addon are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.13] - 2026-12-21
+
+### Changed
+- Log entry button moved to the footer next to the money buttons, with the text "操作日志".
+- Log window narrowed to three quarters of its previous width.
+
+### Fixed
+- Log text no longer fades out; scroll wheel works; item links are clickable with tooltips.
+- Log item names use the client's localized name instead of the server's.
+
 ## [1.0.12] - 2026-12-21
 
 ### Added
