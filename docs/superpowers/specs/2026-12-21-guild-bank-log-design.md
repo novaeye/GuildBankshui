@@ -39,7 +39,7 @@ GuildBankshui 目前没有日志功能；用户需切回 Turtle 原生银行窗�
 
 ### 2. UI 与交互
 
-- 日志窗口：`GuildBankshuiLogFrame`，可移动，`EnableMouse`，`SetToplevel`，有独立关闭按钮。
+- 日志窗口：`GuildBankshuiLogFrame`，`EnableMouse`，`SetToplevel`，有独立关闭按钮；不可独立拖动，锚定主窗口后随其移动。
 - 位置：锚定到主窗口右侧——`TOPLEFT` 对主窗口 `TOPRIGHT`、`BOTTOMLEFT` 对主窗口 `BOTTOMRIGHT`，水平间隔 8px；高度与主窗口等高，主窗口移动或尺寸变化时自动跟随。不持久化日志窗口位置。
 - 顶部两个页签按钮：`物品日志` / `金币日志`（沿用主窗口 `ToolbarButton` 风格，全局命名 `GuildBankshuiLogTabItems` / `GuildBankshuiLogTabMoney`）。
 - 物品日志页：一排银行标签选择按钮（1–5，显示 `GuildBank.tabs.info[tab].icon`，悬停显示标签名），全局命名 `GuildBankshuiLogBankTabN`；只显示 `tab <= GuildBank.tabs.numTabs` 的已解锁页签。
