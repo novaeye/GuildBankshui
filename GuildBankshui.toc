@@ -12,5 +12,6 @@ Layout.lua
 Locale.lua
 BagshuiSkin.lua
 pfui-skin.lua
+LogWindow.lua
 Categories.lua
 GuildBankshui.lua
