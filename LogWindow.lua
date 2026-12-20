@@ -70,6 +70,12 @@ local function ActionColor(action)
 	return ACTION_COLORS[action] or "|cffffffff"
 end
 
+-- The client's log format strings wrap the timestamp in parentheses.
+-- Convert "(YYYY-MM-DD HH:MM:SS)" to "[YYYY-MM-DD HH:MM:SS]".
+local function BracketTimestamp(text)
+	return string.gsub(text, "%((%d%d%d%d%-%d%d%-%d%d %d%d:%d%d:%d%d)%)", "[%1]")
+end
+
 -- ScrollingMessageFrame has no "current line" API, so the scroll bar's value
 -- is our single source of truth. A larger value means a newer (lower) line:
 -- scrolling toward value 0 shows older lines via ScrollUp.
@@ -111,7 +117,7 @@ function Log.Refresh()
 					elseif line.action == ACTION_DESTROY then fmt = GUILD_BANK_DESTROYED end
 					if fmt then
 						local text = format(fmt, date(STAMP_FORMAT, line.stamp), line.player, ItemLink(line))
-						add(ActionColor(line.action) .. text .. "|r")
+						add(ActionColor(line.action) .. BracketTimestamp(text) .. "|r")
 					end
 				end
 			end
@@ -130,7 +136,7 @@ function Log.Refresh()
 				elseif line.action == ACTION_DEPOSIT_MONEY then fmt = GUILD_BANK_DEPOSITED end
 				if fmt then
 					local text = format(fmt, date(STAMP_FORMAT, line.stamp), line.player, FormatMoney(line.money))
-					add(ActionColor(line.action) .. text .. "|r")
+					add(ActionColor(line.action) .. BracketTimestamp(text) .. "|r")
 				end
 			end
 		end
@@ -217,7 +223,7 @@ local function CreateFrameLog()
 	close:GetNormalTexture():SetTexCoord(0.2, 0.75, 0.25, 0.75)
 	close:SetPushedTexture("Interface\\Buttons\\UI-Panel-MinimizeButton-Down")
 	close:GetPushedTexture():SetTexCoord(0.2, 0.75, 0.25, 0.75)
-	close:SetScript("OnClick", function() frame:Hide() end)
+	close:SetScript("OnClick", function() Log.Hide() end)
 
 	local bankTabs = CreateFrame("Frame", "GuildBankshuiLogBankTabs", frame)
 	bankTabs:SetPoint("TOPLEFT", frame, "TOPLEFT", 10, -42)
@@ -262,7 +268,7 @@ local function CreateFrameLog()
 	entries:SetTimeVisible(1800)
 	entries:SetScript("OnMouseWheel", function() ScrollBy(-arg1) end)
 
-	scrollBar = CreateFrame("ScrollBar", "GuildBankshuiLogScrollBar", frame, "UIPanelScrollBarTemplate")
+	scrollBar = CreateFrame("Slider", "GuildBankshuiLogScrollBar", frame, "UIPanelScrollBarTemplate")
 	scrollBar:SetWidth(16)
 	scrollBar:SetPoint("TOPRIGHT", entries, "TOPRIGHT", 20, 0)
 	scrollBar:SetPoint("BOTTOMRIGHT", entries, "BOTTOMRIGHT", 20, 0)
@@ -284,7 +290,7 @@ local function CreateFrameLog()
 	entries:SetScript("OnHyperlinkEnter", function()
 		local _, _, linktype = string.find(arg1 or "", "^(.-):(.+)$")
 		if linktype == "item" then
-			GameTooltip:SetOwner(this, "ANCHOR_PRESERVE")
+			GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
 			GameTooltip:SetHyperlink(arg1)
 			GameTooltip:Show()
 		end

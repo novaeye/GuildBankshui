@@ -2,6 +2,14 @@
 
 All notable changes to this addon are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.16] - 2026-12-21
+
+### Fixed
+- Closing the log window via its X button now clears the entry button's highlight.
+- Restored the log scroll bar and wheel scrolling (Vanilla uses a Slider, not a ScrollBar frame).
+- Restored item tooltips on hover.
+- Timestamps are now wrapped in square brackets instead of parentheses.
+
 ## [1.0.15] - 2026-12-21
 
 ### Fixed
