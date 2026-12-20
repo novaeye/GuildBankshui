@@ -2,6 +2,11 @@
 
 All notable changes to this addon are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.15] - 2026-12-21
+
+### Fixed
+- Added a visible vertical scroll bar to the log window, synchronized with mouse-wheel scrolling.
+
 ## [1.0.14] - 2026-12-21
 
 ### Changed

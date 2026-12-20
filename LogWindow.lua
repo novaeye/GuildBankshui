@@ -36,10 +36,12 @@ local ACTION_COLORS = {
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local L = GuildBankshuiLocale.L
 
-local frame, entries
+local frame, entries, scrollBar
 local currentView = "items"
 local currentTab = 1
 local hooked
+local totalLines = 0
+local updatingScroll
 
 local function FormatMoney(money)
 	local gold = floor(money / (COPPER_PER_SILVER * SILVER_PER_GOLD))
@@ -68,46 +70,72 @@ local function ActionColor(action)
 	return ACTION_COLORS[action] or "|cffffffff"
 end
 
+-- ScrollingMessageFrame has no "current line" API, so the scroll bar's value
+-- is our single source of truth. A larger value means a newer (lower) line:
+-- scrolling toward value 0 shows older lines via ScrollUp.
+local function SyncScrollBar()
+	if not scrollBar then return end
+	updatingScroll = true
+	scrollBar:SetMinMaxValues(0, math.max(0, totalLines - 1))
+	local value = math.max(0, totalLines - 1)
+	scrollBar:SetValue(value)
+	scrollBar._lastOffset = value
+	updatingScroll = nil
+end
+
+local function ScrollBy(delta)
+	if not scrollBar then return end
+	local max = math.max(0, totalLines - 1)
+	local value = math.max(0, math.min(max, scrollBar:GetValue() + delta))
+	scrollBar:SetValue(value)
+end
+
 function Log.Refresh()
 	if not frame or not frame:IsShown() then return end
 	entries:Clear()
+	totalLines = 0
+	local function add(text)
+		entries:AddMessage(text)
+		totalLines = totalLines + 1
+	end
 	if currentView == "items" then
 		local log = GuildBank.log[currentTab]
 		if not log or table.getn(log) == 0 then
-			entries:AddMessage(GUILD_BANK_NO_LOG)
-			return
-		end
-		for _, line in ipairs(log) do
-			if line.item then
-				local fmt
-				if line.action == ACTION_WITHDRAW then fmt = GUILD_BANK_WITHDREW
-				elseif line.action == ACTION_DEPOSIT then fmt = GUILD_BANK_DEPOSITED
-				elseif line.action == ACTION_DESTROY then fmt = GUILD_BANK_DESTROYED end
-				if fmt then
-					local text = format(fmt, date(STAMP_FORMAT, line.stamp), line.player, ItemLink(line))
-					entries:AddMessage(ActionColor(line.action) .. text .. "|r")
+			add(GUILD_BANK_NO_LOG)
+		else
+			for _, line in ipairs(log) do
+				if line.item then
+					local fmt
+					if line.action == ACTION_WITHDRAW then fmt = GUILD_BANK_WITHDREW
+					elseif line.action == ACTION_DEPOSIT then fmt = GUILD_BANK_DEPOSITED
+					elseif line.action == ACTION_DESTROY then fmt = GUILD_BANK_DESTROYED end
+					if fmt then
+						local text = format(fmt, date(STAMP_FORMAT, line.stamp), line.player, ItemLink(line))
+						add(ActionColor(line.action) .. text .. "|r")
+					end
 				end
 			end
 		end
 	else
 		local log = GuildBank.moneyLog
 		if not log or table.getn(log) == 0 then
-			entries:AddMessage(GUILD_BANK_NO_LOG)
-			return
-		end
-		for _, line in ipairs(log) do
-			local fmt
-			if line.action == ACTION_UNLOCK_GUILD_BANK then fmt = GUILD_BANK_LOG_UNLOCK_BANK
-			elseif line.action == ACTION_UNLOCK_GUILD_TAB_GUILD_MONEY then fmt = GUILD_BANK_LOG_UNLOCK_TAB1
-			elseif line.action == ACTION_UNLOCK_GUILD_TAB_PERSONAL_MONEY then fmt = GUILD_BANK_LOG_UNLOCK_TAB2
-			elseif line.action == ACTION_WITHDRAW_MONEY then fmt = GUILD_BANK_WITHDREW
-			elseif line.action == ACTION_DEPOSIT_MONEY then fmt = GUILD_BANK_DEPOSITED end
-			if fmt then
-				local text = format(fmt, date(STAMP_FORMAT, line.stamp), line.player, FormatMoney(line.money))
-				entries:AddMessage(ActionColor(line.action) .. text .. "|r")
+			add(GUILD_BANK_NO_LOG)
+		else
+			for _, line in ipairs(log) do
+				local fmt
+				if line.action == ACTION_UNLOCK_GUILD_BANK then fmt = GUILD_BANK_LOG_UNLOCK_BANK
+				elseif line.action == ACTION_UNLOCK_GUILD_TAB_GUILD_MONEY then fmt = GUILD_BANK_LOG_UNLOCK_TAB1
+				elseif line.action == ACTION_UNLOCK_GUILD_TAB_PERSONAL_MONEY then fmt = GUILD_BANK_LOG_UNLOCK_TAB2
+				elseif line.action == ACTION_WITHDRAW_MONEY then fmt = GUILD_BANK_WITHDREW
+				elseif line.action == ACTION_DEPOSIT_MONEY then fmt = GUILD_BANK_DEPOSITED end
+				if fmt then
+					local text = format(fmt, date(STAMP_FORMAT, line.stamp), line.player, FormatMoney(line.money))
+					add(ActionColor(line.action) .. text .. "|r")
+				end
 			end
 		end
 	end
+	SyncScrollBar()
 end
 
 local function SetSelected(name, selected, checkable)
@@ -224,7 +252,7 @@ local function CreateFrameLog()
 
 	entries = CreateFrame("ScrollingMessageFrame", "GuildBankshuiLogEntries", frame)
 	entries:SetPoint("TOPLEFT", frame, "TOPLEFT", 10, -76)
-	entries:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -10, 10)
+	entries:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -26, 10)
 	entries:SetMaxLines(512)
 	entries:SetFontObject(GameFontNormalSmall)
 	entries:SetJustifyH("LEFT")
@@ -232,7 +260,27 @@ local function CreateFrameLog()
 	entries:EnableMouseWheel(true)
 	entries:SetFading(false)
 	entries:SetTimeVisible(1800)
-	entries:SetScript("OnMouseWheel", function() ChatFrame_OnMouseWheel(arg1) end)
+	entries:SetScript("OnMouseWheel", function() ScrollBy(-arg1) end)
+
+	scrollBar = CreateFrame("ScrollBar", "GuildBankshuiLogScrollBar", frame, "UIPanelScrollBarTemplate")
+	scrollBar:SetWidth(16)
+	scrollBar:SetPoint("TOPRIGHT", entries, "TOPRIGHT", 20, 0)
+	scrollBar:SetPoint("BOTTOMRIGHT", entries, "BOTTOMRIGHT", 20, 0)
+	scrollBar:SetMinMaxValues(0, 0)
+	scrollBar:SetValueStep(1)
+	scrollBar:SetScript("OnValueChanged", function()
+		if updatingScroll then return end
+		local value = this:GetValue()
+		-- No SetScrollOffset in Vanilla: move relative to the last value.
+		-- A lower value means older lines, so delta < 0 scrolls up.
+		local delta = value - (this._lastOffset or 0)
+		if delta < 0 then
+			for _ = 1, -delta do entries:ScrollUp() end
+		elseif delta > 0 then
+			for _ = 1, delta do entries:ScrollDown() end
+		end
+		this._lastOffset = value
+	end)
 	entries:SetScript("OnHyperlinkEnter", function()
 		local _, _, linktype = string.find(arg1 or "", "^(.-):(.+)$")
 		if linktype == "item" then
