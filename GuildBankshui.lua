@@ -870,6 +870,7 @@ local function CreateWindow()
 	frame:SetScript("OnReceiveDrag", function() DepositCursorItem() end)
 	frame:SetScript("OnHide", function()
 		GameTooltip:Hide()
+		if GuildBankshuiLog then GuildBankshuiLog.Hide() end
 		GuildBankshuiSearchBox:ClearFocus()
 		if GuildBank.cursorFrame:IsShown() then GuildBank:ResetAction() end
 		-- closing this window closes the bank, unless it is handing over to Turtle's
@@ -912,8 +913,12 @@ local function CreateWindow()
 	local info = ToolbarButton(frame, IMG .. "Info", L.HelpTitle, L.Help, function() end)
 	info:SetPoint("RIGHT", classic, "LEFT", -8, 0)
 
+	local logButton = ToolbarButton(frame, "Interface\\Icons\\INV_Misc_Book_09", L.LogWindow, L.LogWindowTip,
+		function() GuildBankshuiLog.Toggle() end)
+	logButton:SetPoint("RIGHT", info, "LEFT", -8, 0)
+
 	frame.search = SearchBox(frame)
-	frame.search:SetPoint("RIGHT", info, "LEFT", -14, 0)
+	frame.search:SetPoint("RIGHT", logButton, "LEFT", -14, 0)
 
 	-- content
 	frame.content = CreateFrame("Frame", nil, frame)
