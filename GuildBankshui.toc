@@ -2,7 +2,7 @@
 ## Title: GuildBankshui
 ## Notes: |cffdb4e97公会银行整理大师|r|n乌龟服公会银行窗口：分类、搜索、全部标签。
 ## Author: medarrow
-## Version: 1.0.11
+## Version: 1.0.12
 ## X-Website: https://github.com/novaeye/GuildBankshui
 ## X-License: MIT
 ## OptionalDeps: Bagshui, pfUI, GW2_UI

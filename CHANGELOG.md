@@ -2,6 +2,11 @@
 
 All notable changes to this addon are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.12] - 2026-12-21
+
+### Added
+- Item and money log window, docked to the right of the main window at the same height. Shows Turtle's own logs per bank tab and the guild money log.
+
 ## [1.0.0] - 2026-12-04
 
 ### Added

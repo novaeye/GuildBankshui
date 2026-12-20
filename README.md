@@ -28,9 +28,10 @@
 | Ctrl-click an item | Preview it in the dressing room |
 | Drop a bag item on the window, or right-click it in your bags | Deposit into the selected tab |
 | Tab buttons (bottom left) | Show that tab; it also becomes the deposit target |
-| Bank icon (top right) | Turtle's own window, for logs, tab settings and buying tabs |
+| Bank icon (top right) | Turtle's own window, for tab settings and buying tabs |
+| Log icon (top right) | Item log per bank tab and the guild money log, docked to the right of this window |
 
-On Turtle's window, the **GuildBankshui** button brings you back.
+The log window closes together with this window. On Turtle's window, the **GuildBankshui** button brings you back.
 
 ### Slash commands
 
