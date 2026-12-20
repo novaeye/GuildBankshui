@@ -260,8 +260,7 @@ function Log.Show()
 	frame:SetPoint("BOTTOMLEFT", main, "BOTTOMRIGHT", LOG_GAP, 0)
 	frame:Show()
 	SetSelected("GuildBankshuiLogButton", true, false)
-	UpdateBankTabs()
-	Log.Refresh()
+	SetLogView(currentView)
 end
 
 function Log.Hide()

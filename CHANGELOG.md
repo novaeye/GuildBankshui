@@ -2,6 +2,11 @@
 
 All notable changes to this addon are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.18] - 2026-12-21
+
+### Fixed
+- Log view tab highlight is now applied on first open (pfUI skin is loaded after the log frame is created).
+
 ## [1.0.17] - 2026-12-21
 
 ### Changed
