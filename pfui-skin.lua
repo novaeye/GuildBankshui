@@ -64,13 +64,6 @@ local function skinLogWindow()
 	frame.pfUISkinned = true
 end
 
-local function skinLogScrollbar()
-	local bar = getglobal("GuildBankshuiLogScrollBar")
-	if not bar or bar.pfUISkinned then return end
-	pfUI.api.SkinScrollbar(bar)
-	bar.pfUISkinned = true
-end
-
 local function skinLogButtons()
 	-- Bank tabs keep the main window's native icon style; only the view tabs
 	-- and the toolbar button get pfUI borders (their LockHighlight marks selection).
@@ -88,7 +81,6 @@ function Skin.Apply()
 	if p.env.C.disabled and p.env.C.disabled.skin_GuildBankshui == "1" then return end
 	skinMainWindow()
 	skinLogWindow()
-	skinLogScrollbar()
 	skinMoneyButton("GuildBankshuiDepositMoney")
 	skinMoneyButton("GuildBankshuiWithdrawMoney")
 	skinLogButtons()

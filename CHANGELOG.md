@@ -2,6 +2,12 @@
 
 All notable changes to this addon are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.17] - 2026-12-21
+
+### Changed
+- Removed the log window scroll bar; mouse-wheel scrolling is restored.
+- Item tooltips now use `GameTooltip_SetDefaultAnchor` for the global default position.
+
 ## [1.0.16] - 2026-12-21
 
 ### Fixed
