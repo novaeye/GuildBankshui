@@ -7,7 +7,7 @@ local Log = GuildBankshuiLog
 local MAX_TABS = 5
 local LOG_WIDTH = 480
 local LOG_GAP = 8
-local STAMP_FORMAT = "%A %d %b %Y %H:%M"
+local STAMP_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 local COLOR_GOLD = "|cffd7b845"
 local COLOR_SILVER = "|cff979697"
@@ -110,20 +110,45 @@ function Log.Refresh()
 	end
 end
 
-local function SetLogView(view)
-	currentView = view
-	local items = getglobal("GuildBankshuiLogTabItems")
-	local money = getglobal("GuildBankshuiLogTabMoney")
-	if items then items:SetChecked(view == "items") end
-	if money then money:SetChecked(view == "money") end
+local function SetSelected(name, selected, checkable)
+	local b = getglobal(name)
+	if not b then return end
+	if checkable and b.SetChecked then b:SetChecked(selected) end
+	if selected then
+		if type(b.LockHighlight) == "function" then b:LockHighlight() end
+	else
+		if type(b.UnlockHighlight) == "function" then b:UnlockHighlight() end
+	end
+end
+
+-- Mirror the main window's tab buttons: show only unlocked tabs, use their
+-- icons, and highlight the one whose log is on screen.
+local function UpdateBankTabs()
 	for i = 1, MAX_TABS do
 		local b = getglobal("GuildBankshuiLogBankTab" .. i)
-		if b then b:SetChecked(i == currentTab) end
+		if b then
+			local turtleTab = getglobal("GuildBankFrameGuildTab" .. i)
+			if turtleTab and turtleTab:IsShown() then
+				local texture = turtleTab:GetNormalTexture()
+				b.icon:SetTexture(texture and texture:GetTexture())
+				b:SetChecked(currentView == "items" and i == currentTab)
+				b:Show()
+			else
+				b:Hide()
+			end
+		end
 	end
+end
+
+local function SetLogView(view)
+	currentView = view
+	SetSelected("GuildBankshuiLogTabItems", view == "items", false)
+	SetSelected("GuildBankshuiLogTabMoney", view == "money", false)
 	local bankTabs = getglobal("GuildBankshuiLogBankTabs")
 	if bankTabs then
 		if view == "items" then bankTabs:Show() else bankTabs:Hide() end
 	end
+	UpdateBankTabs()
 	Log.Refresh()
 end
 
@@ -171,10 +196,21 @@ local function CreateFrameLog()
 	bankTabs:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -10, -42)
 	bankTabs:SetHeight(28)
 	for i = 1, MAX_TABS do
-		local b = CreateFrame("CheckButton", "GuildBankshuiLogBankTab" .. i, bankTabs, "UIPanelButtonTemplate")
-		b:SetWidth(32); b:SetHeight(24)
-		b:SetPoint("LEFT", bankTabs, "LEFT", (i - 1) * 36, 0)
-		b:SetText(tostring(i))
+		local b = CreateFrame("CheckButton", "GuildBankshuiLogBankTab" .. i, bankTabs)
+		b:SetID(i)
+		b:SetWidth(24); b:SetHeight(24)
+		b:SetPoint("LEFT", bankTabs, "LEFT", (i - 1) * 32 + 3, 0)
+		b.icon = b:CreateTexture(nil, "BORDER")
+		b.icon:SetAllPoints(b)
+		b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square")
+		b:GetHighlightTexture():SetBlendMode("ADD")
+		b:SetCheckedTexture("Interface\\Buttons\\CheckButtonHilight")
+		b:GetCheckedTexture():SetBlendMode("ADD")
+		b.border = CreateFrame("Frame", nil, b)
+		b.border:SetPoint("TOPLEFT", b, "TOPLEFT", -3, 3)
+		b.border:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 3, -3)
+		b.border:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 12 })
+		b.border:SetBackdropBorderColor(0.9, 0.85, 0.9, 0.5)
 		b:SetScript("OnClick", function() currentTab = i; SetLogView("items") end)
 		b:SetScript("OnEnter", function()
 			local info = GuildBank.tabs and GuildBank.tabs.info and GuildBank.tabs.info[i]
@@ -197,11 +233,10 @@ local function CreateFrameLog()
 	entries:SetFading(false)
 	entries:SetTimeVisible(1800)
 	entries:SetScript("OnMouseWheel", function() ChatFrame_OnMouseWheel(arg1) end)
-	entries:SetScript("OnHyperlinkClick", function() ChatFrame_OnHyperlinkShow(arg1, arg2, arg3) end)
 	entries:SetScript("OnHyperlinkEnter", function()
 		local _, _, linktype = string.find(arg1 or "", "^(.-):(.+)$")
 		if linktype == "item" then
-			GameTooltip:SetOwner(this, "ANCHOR_CURSOR")
+			GameTooltip:SetOwner(this, "ANCHOR_PRESERVE")
 			GameTooltip:SetHyperlink(arg1)
 			GameTooltip:Show()
 		end
@@ -218,11 +253,14 @@ function Log.Show()
 	frame:SetPoint("TOPLEFT", main, "TOPRIGHT", LOG_GAP, 0)
 	frame:SetPoint("BOTTOMLEFT", main, "BOTTOMRIGHT", LOG_GAP, 0)
 	frame:Show()
+	SetSelected("GuildBankshuiLogButton", true, false)
+	UpdateBankTabs()
 	Log.Refresh()
 end
 
 function Log.Hide()
 	if frame then frame:Hide() end
+	SetSelected("GuildBankshuiLogButton", false, false)
 end
 
 function Log.Toggle()

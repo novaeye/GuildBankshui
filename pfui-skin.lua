@@ -65,10 +65,10 @@ local function skinLogWindow()
 end
 
 local function skinLogButtons()
+	-- Bank tabs keep the main window's native icon style; only the view tabs
+	-- and the toolbar button get pfUI borders (their LockHighlight marks selection).
 	for _, name in ipairs({
 		"GuildBankshuiLogTabItems", "GuildBankshuiLogTabMoney",
-		"GuildBankshuiLogBankTab1", "GuildBankshuiLogBankTab2", "GuildBankshuiLogBankTab3",
-		"GuildBankshuiLogBankTab4", "GuildBankshuiLogBankTab5",
 		"GuildBankshuiLogButton",
 	}) do
 		skinMoneyButton(name)

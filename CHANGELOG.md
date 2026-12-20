@@ -2,6 +2,14 @@
 
 All notable changes to this addon are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.0.14] - 2026-12-21
+
+### Changed
+- Log timestamps now use `YYYY-MM-DD HH:mm:ss`.
+- Item log tab buttons use bank tab icons and match the main window's tab style; only unlocked tabs are shown.
+- Selected log view and the open log window's entry button show pfUI's class-colored highlight border.
+- Item tooltips use the global default anchor instead of following the cursor; clicking a link is disabled.
+
 ## [1.0.13] - 2026-12-21
 
 ### Changed
