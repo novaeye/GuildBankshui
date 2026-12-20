@@ -38,6 +38,14 @@ local function skinCloseButton()
 	button:SetHighlightTexture(nil)
 	pfUI.api.SkinCloseButton(button, getglobal("GuildBankshuiFrame"), -6, -14)
 	button.pfUISkinned = true
+	local logClose = getglobal("GuildBankshuiLogCloseButton")
+	if logClose and not logClose.pfUISkinned then
+		logClose:SetNormalTexture(nil)
+		logClose:SetPushedTexture(nil)
+		logClose:SetHighlightTexture(nil)
+		pfUI.api.SkinCloseButton(logClose, getglobal("GuildBankshuiLogFrame"), -6, -8)
+		logClose.pfUISkinned = true
+	end
 end
 
 local function skinMainWindow()
@@ -48,13 +56,34 @@ local function skinMainWindow()
 	frame.pfUISkinned = true
 end
 
+local function skinLogWindow()
+	local frame = getglobal("GuildBankshuiLogFrame")
+	if not frame or frame.pfUISkinned then return end
+	pfUI.api.CreateBackdrop(frame, nil, true)
+	pfUI.api.CreateBackdropShadow(frame)
+	frame.pfUISkinned = true
+end
+
+local function skinLogButtons()
+	for _, name in ipairs({
+		"GuildBankshuiLogTabItems", "GuildBankshuiLogTabMoney",
+		"GuildBankshuiLogBankTab1", "GuildBankshuiLogBankTab2", "GuildBankshuiLogBankTab3",
+		"GuildBankshuiLogBankTab4", "GuildBankshuiLogBankTab5",
+		"GuildBankshuiLogButton",
+	}) do
+		skinMoneyButton(name)
+	end
+end
+
 function Skin.Apply()
 	local p = environment()
 	if not p then return end
 	if p.env.C.disabled and p.env.C.disabled.skin_GuildBankshui == "1" then return end
 	skinMainWindow()
+	skinLogWindow()
 	skinMoneyButton("GuildBankshuiDepositMoney")
 	skinMoneyButton("GuildBankshuiWithdrawMoney")
+	skinLogButtons()
 	skinCloseButton()
 end
 

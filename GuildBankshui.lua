@@ -305,8 +305,8 @@ local function ShowTooltip(owner, title, lines)
 	GameTooltip:Show()
 end
 
-local function ToolbarButton(parent, texture, title, tip, onClick)
-	local b = CreateFrame("Button", nil, parent)
+local function ToolbarButton(parent, texture, title, tip, onClick, name)
+	local b = CreateFrame("Button", name, parent)
 	b:SetWidth(16)
 	b:SetHeight(16)
 	b:SetNormalTexture(texture)
@@ -914,7 +914,7 @@ local function CreateWindow()
 	info:SetPoint("RIGHT", classic, "LEFT", -8, 0)
 
 	local logButton = ToolbarButton(frame, "Interface\\Icons\\INV_Misc_Book_09", L.LogWindow, L.LogWindowTip,
-		function() GuildBankshuiLog.Toggle() end)
+		function() GuildBankshuiLog.Toggle() end, "GuildBankshuiLogButton")
 	logButton:SetPoint("RIGHT", info, "LEFT", -8, 0)
 
 	frame.search = SearchBox(frame)
