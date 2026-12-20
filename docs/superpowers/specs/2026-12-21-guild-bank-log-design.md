@@ -40,13 +40,13 @@ GuildBankshui 目前没有日志功能；用户需切回 Turtle 原生银行窗�
 ### 2. UI 与交互
 
 - 日志窗口：`GuildBankshuiLogFrame`，可移动，`EnableMouse`，`SetToplevel`，有独立关闭按钮。
-- 位置：默认居中，保存到 `GuildBankshuiDB.logLeft` / `logTop`（新增字段，首次打开时写入，无需在 `DEFAULTS` 中声明默认值）。
+- 位置：锚定到主窗口右侧——`TOPLEFT` 对主窗口 `TOPRIGHT`、`BOTTOMLEFT` 对主窗口 `BOTTOMRIGHT`，水平间隔 8px；高度与主窗口等高，主窗口移动或尺寸变化时自动跟随。不持久化日志窗口位置。
 - 顶部两个页签按钮：`物品日志` / `金币日志`（沿用主窗口 `ToolbarButton` 风格，全局命名 `GuildBankshuiLogTabItems` / `GuildBankshuiLogTabMoney`）。
 - 物品日志页：一排银行标签选择按钮（1–5，显示 `GuildBank.tabs.info[tab].icon`，悬停显示标签名），全局命名 `GuildBankshuiLogBankTabN`；只显示 `tab <= GuildBank.tabs.numTabs` 的已解锁页签。
 - 金币日志页：无标签选择行。
 - 内容区：`ScrollingMessageFrame`（全局名 `GuildBankshuiLogEntries`），`maxLines = 512`，启用鼠标与原生滚动。
 - 入口：主窗口工具栏"日志"按钮；打开/关闭日志窗口不影响银行与主窗口；主窗口 `OnHide` 时日志窗口一起关闭。
-- 窗口尺寸：约 640×380，内容区随窗口锚定，不随物品数量变化。
+- 窗口尺寸：宽度固定约 640，高度由锚点决定与主窗口等高；内容区随窗口锚定。
 
 ### 3. 渲染与实时刷新
 
@@ -77,5 +77,5 @@ GuildBankshui 目前没有日志功能；用户需切回 Turtle 原生银行窗�
 2. 物品日志页可切换银行标签，显示与 Turtle 原生窗口一致的日志文本、物品链接、品质色、数量。
 3. 金币日志页显示金币流水，金额带金/银/铜配色，动作文案正确。
 4. 新操作产生日志时，已打开的日志窗口能看到新条目。
-5. 关闭主窗口时日志窗口一并关闭；单独关闭日志窗口不影响主窗口和银行。
+5. 日志窗口贴在主窗口右侧、与主窗口等高；拖动主窗口时日志窗口跟随；关闭主窗口时一并关闭；单独关闭日志窗口不影响主窗口和银行。
 6. 启用 pfUI 时，日志窗口及所有按钮样式与插件其余部分一致，悬浮边框为职业色。
